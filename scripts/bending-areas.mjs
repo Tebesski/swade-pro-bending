@@ -6,7 +6,6 @@ const serial=queue();
 const KEY_B="elemental-barrage",KEY_V="elemental-vortex";
 const ENTANGLES=["earth-entangle","water-entangle"];
 const KEYS=[KEY_B,KEY_V,...ENTANGLES];
-const nativeRuntime=()=>import("../../swade-better-templates/scripts/runtime.mjs");
 export const areaResolverMacro=()=>({_id:AREA_MACRO_ID,name:"Resolve Bending Area",type:"script",scope:"global",img:"icons/svg/explosion.svg",flags:{[ID]:{key:"bending-area-resolver"}},
  command:`try { await game.modules.get("${ID}").api.resolveBendingArea(typeof region === "undefined" ? null : region, typeof token === "undefined" ? null : token); } catch(error) { ui.notifications.error(error.message); }`});
 const behavior=(id,type,system,triggers=[],extra={})=>({id,type,system,triggers,enabled:true,...extra});
@@ -62,8 +61,7 @@ export const bendingAreaUpdate=key=>({[`flags.${TEMPLATES}.automation`]:bendingA
  ...(key===KEY_B?{[`flags.${POWERS}.powerModifiers`]:[],[`flags.${POWERS}.powerRaises`]:[],"system.templates.scone":false,"system.templates.cone":true}:{}),
  ...(key===KEY_V?{[`flags.${POWERS}.applyEffects`]:new foundry.data.operators.ForcedDeletion(),"system.templates.medium":false,"system.templates.small":true}:{})});
 const regionActor=async region=>{
- const {automationBehavior}=await nativeRuntime();
- const model=automationBehavior(region)?.system;
+ const model=game.modules.get(TEMPLATES)?.api?.automationBehavior?.(region)?.system;
  const item=model?.itemUuid?await fromUuid(model.itemUuid):null;
  return {model,item};
 };
@@ -75,7 +73,7 @@ export async function resolveBendingArea(region,token) {
  if(!region||!token?.actor||!game.user.isActiveGM)return;
  const {model,item}=await regionActor(region),key=flag(item,"key");
  if(!KEYS.includes(key))return;
- const {runtimeAutomation,executeBehavior}=await nativeRuntime();
+ const {runtimeAutomation,executeBehavior}=game.modules.get(TEMPLATES).api;
  return serial(`${region.uuid}:${token.uuid}`,async()=>{
   const vortex=key===KEY_V,entangle=ENTANGLES.includes(key);
   if(!vortex&&(region.getFlag(ID,"barrageDone")??[]).includes(token.id))return;

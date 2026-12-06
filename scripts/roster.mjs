@@ -1,4 +1,4 @@
-import {ID, flag} from "./shared.mjs";
+import {ID, TEMPLATES, flag} from "./shared.mjs";
 
 export const rosterTextVersion = 1;
 
@@ -40,8 +40,9 @@ export function useRosterFolders() {
 }
 
 export function installRosterPresentation() {
-  Hooks.once("ready", async () => {
-    const {coverAgainst,tokenCoverZones} = await import("../../swade-better-templates/scripts/cover.mjs");
+  Hooks.once("ready", () => {
+    const {coverAgainst,tokenCoverZones} = game.modules.get(TEMPLATES)?.api ?? {};
+    if (!coverAgainst || !tokenCoverZones) return;
     Hooks.on("swadeCalculateDefaultAttackMods",(attacker,target,_skill,_item,ranged,_melee,_mods,best) => {
       if (!ranged || !attacker || !flag(target?.actor,"roster") || !best.bestCover) return;
       const dodge = target.actor.getSingleItemBySwid("dodge","edge");
