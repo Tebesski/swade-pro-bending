@@ -91,7 +91,7 @@ async function grantKit(actor, {restore = false} = {}) {
       ...(!skill(actor,"Bending")?[["bending-kit","bending"]]:[]),
       ...starter.filter(key=>!existing.has(key)).map(key=>["techniques",key]),
       ...weaponKit(element).filter(key=>!existing.has(key)).map(key=>["bending-kit",key]),
-      ...(element==="water"&&!hasEdge(actor,"fluid-stance")?[["edges","fluid-stance"]]:[])
+      ...(element==="water"?["fluid-stance","mudbending"].filter(key=>!hasEdge(actor,key)).map(key=>["edges",key]):[])
     ];
     const docs = await Promise.all(needs.map(([pack,key])=>packDoc(pack,key)));
     if (docs.length) await actor.createEmbeddedDocuments("Item",docs.map(doc=>adjustOwned(ownedSource(doc),doc,actor)));
@@ -146,7 +146,7 @@ async function chooseGrants(actor) {
     const candidates = entries.filter(i=>[element==="earth"?"Defensive":"Offensive","Hybrid"].includes(flag(i,"stance")) && !hasEdge(actor,flag(i,"key")));
     stanceEdges = (await Promise.all(candidates.map(i=>game.packs.get(`${ID}.edges`).getDocument(i._id)))).filter(i=>matchesRank(actor,i));
   }
-  if (flag(nation,"nation")==="swamp-people"&&!n.swamp) swamp=flag(nation,"choices");
+  if (flag(nation,"choices")?.length&&!n.swamp) swamp=flag(nation,"choices");
   if (flag(nation,"nation")==="republican"&&!n.novice) {
     const custom = await game.packs.get(ID+".edges").getDocuments();
     const official = game.packs.get("swade-core-rules.swade-edges") ?? game.packs.get("swade.edges");
@@ -169,7 +169,7 @@ async function chooseGrants(actor) {
   const result = await dialog().prompt({window:{title:`Avatar Setup · ${actor.name}`},content:
     (techniques.length ? `<p>Choose up to ${num} remaining background Techniques, subject to Rank and any special training.</p>`+select("technique",techniques,"Technique",num):"") +
     (stanceEdges.length ? select("stance",stanceEdges,"Free stance Edge"):"") +
-    (swamp.length ? select("swamp",swamp,"Swamp People Hindrance"):"") +
+    (swamp.length ? select("swamp",swamp,`${nation.name} Hindrance`):"") +
     (noviceEdges.length ? `<p>For Talented, choose an eligible Novice Edge. For requirements needing table judgment, add the chosen Edge from its pack.</p>`+select("novice",noviceEdges,"Talented Edge"):""),
     ok:{label:"Take selected items",callback:(_e,button)=>new FormData(button.form)},rejectClose:false});
   if (!result) return;
@@ -185,7 +185,8 @@ async function chooseGrants(actor) {
         ui.notifications.warn(`${doc.name} requires ${doc.system.rank}.`);
         continue;
       }
-      if (["paralysis","puppet","banish"].includes(flag(doc,"key")) && !hasEdge(actor,flag(doc,"key")==="banish"?"spiritbending":"bloodbending")) {
+      const prerequisite={paralysis:"bloodbending",puppet:"bloodbending","water-puppet":"bloodbending","earth-puppet":"bonebending",banish:"spiritbending"}[flag(doc,"key")];
+      if (prerequisite && !hasEdge(actor,prerequisite)) {
         ui.notifications.warn(`${doc.name} requires its specialised bending Edge.`);
         continue;
       }

@@ -1,10 +1,11 @@
 import {ID,EFFECTS,dialog,escape,flag,macroTarget,requireOwner,selectedActor,queue,post,report,contentQueue} from "./shared.mjs";
+import {changeSignature} from "../../swade-better-effects/scripts/rules.mjs";
 
 export const MANEUVER_MACRO_ID="6c53a29fb7c64a12";
 export const MANEUVER_ICON="icons/svg/falling.svg";
 export const maneuverAction={name:"Elemental Maneuver",type:"macro",macroActor:"self",
   uuid:`Compendium.${ID}.macros.Macro.${MANEUVER_MACRO_ID}`};
-export const MANEUVER_DESCRIPTION="<p>The target rolls opposed Agility against the casting total. On failure, apply Disarm, Prone, Distracted or Vulnerable. Distracted and Vulnerable last 1 round.</p><p>Each raise can add Prone, extend the conditions by 1 round, or apply both conditions.</p><p>Disarm prevents Elemental Hurl and Assault until removed with an action. You can also use this power as a reaction to move out of harm’s way.</p>";
+export const MANEUVER_DESCRIPTION="<p>The target rolls opposed Agility against the casting total. On failure, apply Disarm, Prone, Distracted or Vulnerable. Distracted and Vulnerable last 1 round.</p><p>Each raise can add Prone, extend the conditions by 1 round, or apply both conditions.</p><p>Disarm prevents Elemental Hurl and Assault until removed with an action. Leg Work lets the target bend at −1 to rolls and damage. You can also use this power as a reaction to move out of harm’s way.</p>";
 const itemUpdate=item=>({"system.actions.additional.maneuver":maneuverAction,
   ...(flag(item,"maneuverRevision")>=2?{}:{"system.description":MANEUVER_DESCRIPTION,[`flags.${ID}.maneuverRevision`]:2})});
 export function maneuverTN(castTotal) {
@@ -16,6 +17,18 @@ const serial=queue();
 const query=`${ID}.elementalManeuver`;
 const title={disarm:"Disarm",distracted:"Distracted",vulnerable:"Vulnerable",prone:"Prone"};
 
+function disarmRules() {
+  const change=(key,value)=>({key,type:"add",value,phase:"initial",priority:null});
+  const restrict=change("sbe.restrict",{traits:[],linkedAttributes:[],rollFlags:["elemental-hurl","elemental-assault"]});
+  const legWork={op:"flag",source:"actor",flag:"avatar-leg-work"};
+  const penalty={op:"all",children:[legWork,
+    {op:"not",child:{op:"flag",source:"actor",flag:"avatar-hands-disabled"}},
+    {op:"any",children:["elemental-weapon","bending-technique","bending"].map(flag=>({op:"flag",source:"roll",flag}))}
+  ]};
+  const changes=[restrict,change("system.stats.globalMods.trait","-1"),change("system.stats.globalMods.damage","-1")];
+  const conditions=changes.map((row,index)=>({signature:changeSignature(row),predicate:index?penalty:{op:"not",child:legWork}}));
+  return {changes,conditions};
+}
 export function maneuverEffects({mode="disarm",raises=0,prone=false,both=false,rounds=1}={}) {
   if (!Object.hasOwn(title,mode)) throw new Error("Choose a maneuver.");
   if (!Number.isInteger(raises)||raises<0||raises>100||!Number.isInteger(rounds)||rounds<1||rounds>101) throw new Error("Enter valid raises and duration.");
@@ -23,12 +36,14 @@ export function maneuverEffects({mode="disarm",raises=0,prone=false,both=false,r
   if ((!timed && (both||rounds!==1)) || (mode==="prone" && prone)) throw new Error("Choose valid effects.");
   if (Number(prone)+Number(both)+rounds-1>raises) throw new Error("Not enough raises.");
   const kinds=[mode,...(both?[mode==="distracted"?"vulnerable":"distracted"]:[]),...(prone?["prone"]:[])];
-  return kinds.map(kind=>({name:title[kind],type:"base",img:kind==="disarm"?"icons/svg/cancel.svg":MANEUVER_ICON,
+  return kinds.map(kind=>{
+    const {changes,conditions}=kind==="disarm"?disarmRules():{changes:[],conditions:[]};
+    return {name:title[kind],type:"base",img:kind==="disarm"?"icons/svg/cancel.svg":MANEUVER_ICON,
     transfer:false,disabled:false,showIcon:2,description:kind==="disarm"?"<p>Spend an action to remove Disarm.</p>":"",
     duration:["distracted","vulnerable"].includes(kind)?{value:rounds,units:"rounds",expiry:"turnEnd"}:{value:null,units:"rounds",expiry:null},
-    statuses:kind==="disarm"?[]:[kind],system:{changes:kind==="disarm"?[{key:"sbe.restrict",type:"add",
-      value:{traits:[],linkedAttributes:[],rollFlags:["elemental-hurl","elemental-assault"]},phase:"initial",priority:null}]:[]},
-    flags:{[ID]:{maneuver:kind},[EFFECTS]:{conditions:[],nameFlag:kind}}}));
+    statuses:kind==="disarm"?[]:[kind],system:{changes},
+    flags:{[ID]:{maneuver:kind},[EFFECTS]:{conditions,nameFlag:kind}}};
+  });
 }
 
 export async function resolveManeuver(caster,target,options) {

@@ -1,0 +1,246 @@
+{
+  "build": "tools/build-content.mjs",
+  "references": [
+    {
+      "title": "Pro-Bending Technique and Edge audit",
+      "path": "content/rulebook-audit.md",
+      "sections": [
+        "Techniques",
+        "Setting Edges"
+      ]
+    },
+    {
+      "title": "NPC benchmark and league matchups",
+      "path": "content/npc-balance.md",
+      "sections": [
+        "League teams"
+      ]
+    }
+  ],
+  "optionalModules": [
+    "swade-grid-inventory"
+  ],
+  "decisions": [
+    {
+      "id": "impede-area",
+      "rule": "Impede · Region, size and duration",
+      "status": "automated",
+      "source": "content/rulebook-audit.md, Techniques",
+      "reason": "The generated Technique carries the region behavior.",
+      "implementation": "Better Templates configures Difficult Ground, area variants and expiration.",
+      "documents": [
+        "techniques.Item.d97c6c2880220576"
+      ]
+    },
+    {
+      "id": "impede-eligibility",
+      "rule": "Impede · Trappings and movement exceptions",
+      "status": "manual",
+      "source": "content/rulebook-audit.md, Techniques",
+      "reason": "Eligibility depends on the trapping and how the token moves through the scene.",
+      "documents": [
+        "techniques.Item.d97c6c2880220576"
+      ]
+    },
+    {
+      "id": "elemental-maneuver",
+      "rule": "Elemental Maneuver and Leg Work · Disarm",
+      "status": "assisted",
+      "source": "Avatar.md, Elemental Maneuver (lines 92–110) and Leg Work (lines 1445–1451)",
+      "implementation": "Disarm restricts Hurl and Assault. Active Leg Work replaces the restriction with the −1 bending roll and damage penalties. The separate Hands Disabled marker suppresses a duplicate penalty.",
+      "reason": "The player chooses raise benefits and spends an action to remove Disarm. Other injuries need the Hands Disabled effect because the system lacks a general hand-availability state.",
+      "documents": [
+        "techniques.Item.57d3c2910fa02273",
+        "edges.Item.cb5c8ae6472ebcc7"
+      ]
+    },
+    {
+      "id": "suffocate",
+      "rule": "Suffocate · Resistance and breath",
+      "status": "assisted",
+      "source": "Avatar.md, Suffocate (Earth lines 773–805, Water lines 1064–1097)",
+      "implementation": "The action requests opposed Vigor. The timed Better Effects restriction uses structured roll flags for techniques that require the mouth or nose.",
+      "reason": "The GM checks which creatures need air, semi-aquatic timing, breath remaining, escape attempts, damage and Fatigue. The effect carries no breath clock and cannot infer airway trappings.",
+      "documents": [
+        "techniques.Item.ee816fad64c59dac",
+        "techniques.Item.f33de4f22e4c7e41"
+      ]
+    },
+    {
+      "id": "companion",
+      "rule": "Companion · Training and upkeep",
+      "status": "manual",
+      "source": "content/rulebook-audit.md, Setting Edges",
+      "reason": "The setting leaves companion creation, training, maintenance and shared Bennies with the GM."
+    },
+    {
+      "id": "blind-sight",
+      "rule": "Blind · Sight penalty and recovery",
+      "status": "assisted",
+      "source": "Avatar.md, Blind (lines 252–274)",
+      "implementation": "Better Effects applies −2 or −4. A successful end-of-turn Vigor recovery removes one step and a raise clears the effect. Sight penalties exclude recovery.",
+      "reason": "Attack and Notice rolls are recognized automatically. Tag other sight-dependent rolls requires-sight, or use no-sight-required when a task can be completed without vision.",
+      "documents": [
+        "techniques.Item.7f8eb10ce285de79"
+      ]
+    },
+    {
+      "id": "blind-strong",
+      "rule": "Blind · Strong and area options",
+      "status": "assisted",
+      "source": "Avatar.md, Blind (lines 252–274)",
+      "implementation": "Apply Blind selects one of four compendium effects. Strong sets −2 on the same lingering recovery. The cast sheet prices Medium and Large Blast at −1 and −2.",
+      "reason": "Confirm affected creatures and use the Large cost from the modifier heading. The prose also says “+3” in power points and is inconsistent with the named penalty.",
+      "documents": [
+        "techniques.Item.7f8eb10ce285de79"
+      ]
+    },
+    {
+      "id": "epic-heavy-damage",
+      "rule": "Greater Blast, Greater Burst and Greater Damage Field · Heavy Weapon",
+      "status": "automated",
+      "source": "Avatar.md, Blast, Burst and Damage Field (lines 454–550)",
+      "implementation": "Better Templates sets Heavy Weapon on the damage behavior when the named Epic modifier is selected. Base dice and authored raise changes use the existing templates; the Damage Field epic variant uses 3d6.",
+      "documents": [
+        "techniques.Item.f65305ddabf82484",
+        "techniques.Item.Cz68zVKs7UKLHhPJ",
+        "techniques.Item.SiagPPRlDG7vrr3d"
+      ],
+      "reason": "The existing template damage behaviors support replacing the base roll and setting Heavy Weapon independently."
+    },
+    {
+      "id": "burst-options",
+      "rule": "Burst · Small Cone and Push",
+      "status": "assisted",
+      "source": "Avatar.md, Burst (lines 495–519)",
+      "implementation": "The single free Small Cone option uses the authored shape replacement. Push costs −2 and posts the existing template instruction.",
+      "reason": "The GM resolves opposed Strength and movement because the result depends on the target’s Size and the path through the scene.",
+      "documents": [
+        "techniques.Item.Cz68zVKs7UKLHhPJ"
+      ]
+    },
+    {
+      "id": "cast-range",
+      "rule": "Blast, Burst, Damage Field, Elemental Barrage, Veil and Boost / Lower Trait · Range",
+      "status": "assisted",
+      "source": "Avatar.md, named Techniques",
+      "implementation": "The cards display Spirit, Spirit × 2, Cone, Cone or Stream, or Self as specified. Existing template behavior determines area placement.",
+      "reason": "Check Touch eligibility when using Intrusive and select valid targets for standalone macros. Base damage stays on the user’s configured template rolls where supplied.",
+      "documents": [
+        "techniques.Item.f65305ddabf82484",
+        "techniques.Item.Cz68zVKs7UKLHhPJ",
+        "techniques.Item.SiagPPRlDG7vrr3d",
+        "techniques.Item.1569804e7822b948",
+        "techniques.Item.Sq2NyWXkBGqP4piA",
+        "techniques.Item.ee5b08ceb7035539"
+      ]
+    },
+    {
+      "id": "launch-strong",
+      "rule": "Launch · Strong",
+      "status": "assisted",
+      "source": "Avatar.md, Launch (lines 332–352)",
+      "implementation": "Better Powers provides one −1 choice and keeps the cast reminder that triples distance.",
+      "reason": "The GM decides starting position, landing and the movement path. A fixed template cannot infer a destination.",
+      "documents": [
+        "techniques.Item.c3ade635a10b7956"
+      ]
+    },
+    {
+      "id": "awareness-bands",
+      "rule": "Awareness · Suppression and Range",
+      "status": "assisted",
+      "source": "Avatar.md, Awareness (lines 182–201)",
+      "implementation": "Two Strong levels remain on the casting sheet. The existing Suppress macro applies the chosen lighting and cover changes for the chosen duration. Range is listed at −1.",
+      "reason": "The rule does not specify a base detection distance. The table adjudicates Range and circumstances that lack roll flags.",
+      "documents": [
+        "techniques.Item.dff3b7340e8a0d77"
+      ]
+    },
+    {
+      "id": "puppet-commands",
+      "rule": "Puppet · Resistance, timer and commands",
+      "status": "assisted",
+      "source": "Avatar.md, Puppet (Earth lines 808–825, Water lines 1099–1116)",
+      "implementation": "Separate Earth and Water cards request opposed Vigor and offer the one-round or five-round marker. The original SWADE item retains its ID.",
+      "reason": "The GM judges whether a command risks harm to the target or someone they care about. Roll any harmful-command resistance and cancel that command or end control as indicated.",
+      "documents": [
+        "techniques.Item.47589b51868fe9d0",
+        "techniques.Item.724ec365c340cbce",
+        "techniques.Item.31048c14215e4a00"
+      ]
+    },
+    {
+      "id": "barrier-placement",
+      "rule": "Barrier · Placement and structures",
+      "status": "assisted",
+      "source": "Avatar.md, Barrier (lines 148–180)",
+      "implementation": "The action sizes straight walls and places circular enclosures. Better Templates manages eligible placement, attached walls, cover and expiration.",
+      "reason": "Bridge elevation, doors and keys, square or rectangular enclosures, hardness, armor, material choice and crossing damage depend on scene geometry and trappings.",
+      "documents": [
+        "techniques.Item.f15e6d8f0162f0c5"
+      ]
+    },
+    {
+      "id": "surf-sustain",
+      "rule": "Advanced Elemental Manipulation · Sustain Surf",
+      "status": "assisted",
+      "source": "Avatar.md, Advanced Elemental Manipulation (lines 50–89)",
+      "implementation": "Sustain Surf rolls Bending and offers to disable the existing Surf effect on failure. Prone still disables Surf. The effect is reversible.",
+      "reason": "The player decides when another action needs concentration or a damage event calls for this check. The GM can retain Surf pending a reroll.",
+      "documents": [
+        "techniques.Item.1163f76ee2bbd068"
+      ]
+    },
+    {
+      "id": "barrage-area",
+      "rule": "Elemental Barrage · Sweep, exclusions and duration",
+      "status": "assisted",
+      "source": "Avatar.md, Elemental Barrage (lines 591–611)",
+      "implementation": "Uses the configured cone, Agility and damage or duck choice. Moving extends the lateral sweep to 4″. Selective honors barrage-exempt. Lasting gives the template one round.",
+      "reason": "Mark the creatures to exclude before placing the template. End the area manually if the caster uses a reaction.",
+      "documents": [
+        "techniques.Item.1569804e7822b948"
+      ]
+    },
+    {
+      "id": "setting-hindrances",
+      "rule": "Nations · Hindrance grants",
+      "status": "assisted",
+      "source": "Avatar.md, Nations (lines 2814–2947)",
+      "implementation": "Nations grant the listed SWADE Hindrances at the specified severity. Sand Nomads and Swamp People use a native choice between Illiterate and All Thumbs.",
+      "reason": "The player makes the choice. The GM adjudicates who counts as an Outsider. The attachment defines no separate setting-specific Hindrance documents.",
+      "documents": [
+        "nations.Item.1ec34d3d1480d766",
+        "nations.Item.91c4c9957ba031e0"
+      ]
+    },
+    {
+      "id": "npc-benchmark",
+      "rule": "Pro-Bending roster · Combat rating and league matchups",
+      "status": "assisted",
+      "source": "Better Setting, SWADE-NPC-Balance-Guide.md (10 December 2026)",
+      "implementation": "The roster uses native prepared NPC profiles, readied attacks, defenses, rank-appropriate Bending and signature actions. Better Setting provides the per-NPC CR and benchmark.",
+      "reason": "Published forecasts assume fresh combatants and incapacitation. Ring-outs, templates, terrain, support and audience effects depend on the bout setup."
+    },
+    {
+      "id": "creation-rules",
+      "rule": "Character creation and advancement",
+      "status": "assisted",
+      "source": "Avatar.md, Creation Rules (lines 3430–3457)",
+      "implementation": "The original Setting Rules journal page now carries the character-creation text. Avatar Setup applies the starting Bending kit and supports the background’s Technique choices.",
+      "reason": "15 starting skill points and the separate free Technique and Social or Professional Edge per advance need a player’s choice and GM review. The core character sheet does not track these campaign awards as a separate entitlement."
+    },
+    {
+      "id": "quicken-mercurial",
+      "rule": "Quicken · Mercurial and Slow",
+      "status": "assisted",
+      "source": "Avatar.md, Quicken (lines 548–568)",
+      "implementation": "Better Powers adds the Mercurial effect alongside Speed. Better Effects reduces total MAP by two while Speed is active.",
+      "reason": "Slow still needs separate adjudication. Movement spends an action only on a raise, which depends on the actor’s declared action sequence. The GM checks Touch and manages recovery.",
+      "documents": [
+        "techniques.Item.5f8d3ae23db34467"
+      ]
+    }
+  ]
+}

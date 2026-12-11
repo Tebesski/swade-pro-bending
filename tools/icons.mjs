@@ -32,7 +32,10 @@ const techniques = {
   "earth-move":"magic/earth/projectile-boulder-dust.webp", "fan-the-flames":"svg/fire-shield.svg", healing:"svg/heal.svg",
   "accelerated-recovery":"svg/regen.svg", paralysis:"svg/paralysis.svg", "water-shelter":"magic/water/barrier-ice-wall-snow.webp",
   "water-armour":"svg/ice-shield.svg", "water-entangle":"magic/water/tendrils-ice-growth.webp",
-  "water-bubble":"magic/water/orb-water-bubbles-blue.webp", banish:"svg/portal.svg", "water-move":"magic/water/wave-water-rolling-blue.webp"
+  "water-bubble":"magic/water/orb-water-bubbles-blue.webp", banish:"svg/portal.svg", "water-banish":"svg/portal.svg",
+  "water-move":"magic/water/wave-water-rolling-blue.webp",
+  "earth-suffocate":"magic/earth/projectile-boulder-dust.webp", "water-suffocate":"magic/water/orb-water-bubbles-blue.webp",
+  "earth-puppet":"magic/control/control-influence-puppet.webp", "water-puppet":"magic/control/control-influence-puppet.webp"
 };
 
 const edges = {
@@ -79,7 +82,7 @@ const effects = {
   "earth-armour":techniques["earth-armour"], "earth-armour-raise":"magic/earth/construct-stone.webp",
   "ice-armour":techniques["water-armour"], "ice-armour-raise":"magic/water/barrier-ice-shield.webp",
   havoc:"svg/daze.svg", numb:"svg/pill.svg", "numb-raise":"svg/regen.svg", vortex:techniques["elemental-vortex"],
-  paralysis:techniques.paralysis, quicken:techniques.quicken, "quicken-raise":"svg/wingfoot.svg",
+  paralysis:techniques.paralysis, quicken:techniques.quicken, "quicken-raise":"svg/wingfoot.svg", "quicken-mercurial":"svg/wingfoot.svg",
   "forced-movement":"svg/direction.svg", hampering:"svg/net.svg"
 };
 
@@ -96,7 +99,10 @@ const icons = {
 };
 
 export function iconFor(pack, key) {
-  const file = icons[pack]?.[key];
+  const file = icons[pack]?.[key] ?? (pack==="effects" ? techniques[key] : null) ?? ({
+    edges:{hurler:"svg/target.svg",bonebending:"svg/bones.svg"},
+    nations:{"sand-nomads":"environment/wilderness/terrain-rocky-ground.webp"}
+  })[pack]?.[key];
   if (!file) throw new Error(`Assign a Foundry icon for ${pack}/${key}.`);
   const path = `icons/${file}`;
   if (!existsSync(resolve(root, path))) throw new Error(`Foundry icon does not exist: ${path}`);

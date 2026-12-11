@@ -8,10 +8,12 @@ import {installSignatureActions, signatureAction} from "./signatures.mjs";
 import {boostLowerTrait, installTraitEffects} from "./traits.mjs";
 import {deadlyElements, installDeadlyElements} from "./deadly-elements.mjs";
 import {elementalManeuver,installManeuver} from "./maneuver.mjs";
-import {elementalProtection,areaProtection,elementalSurf,installAdvancedManipulation} from "./advanced-manipulation.mjs";
+import {elementalProtection,areaProtection,elementalSurf,sustainSurf,installAdvancedManipulation} from "./advanced-manipulation.mjs";
 import {analyseFoe,installAnalyseFoe} from "./analyse-foe.mjs";
 import {awareness,installAwareness} from "./awareness.mjs";
 import {resolveBendingArea,installBendingAreas} from "./bending-areas.mjs";
+import {installRulebookTechniques,resolveRulebookTechnique} from "./rulebook-techniques.mjs";
+import {installRulebookUpdate,registerRulebookUpdate} from "./rulebook-update.mjs";
 
 async function worldSettings() {
   if (!game.user.isGM) throw new Error("Only a GM can change world settings.");
@@ -23,6 +25,7 @@ async function worldSettings() {
   }
 }
 Hooks.once("init",()=>{
+  registerRulebookUpdate();
   for (const [key,name,hint,value] of [
     ["resetStance","Start encounters in Balanced Stance","Reset active stance effects at the start of combat. An actor with no active stance effect is left alone.",true]
   ]) game.settings.register(ID,key,{name,hint,scope:"world",config:true,type:Boolean,default:value});
@@ -41,11 +44,12 @@ Hooks.once("setup",()=>{
   installAnalyseFoe();
   installAwareness();
   installBendingAreas();
+  installRulebookTechniques();
   game.modules.get(ID).api = Object.freeze({setup,changeStance,chooseStance,applyEffect,
-    reviewMartial,reviewLatest,sustainBubble,heal,worldSettings,signatureAction,boostLowerTrait,deadlyElements,elementalManeuver,elementalProtection,areaProtection,elementalSurf,analyseFoe,awareness,resolveBendingArea});
+    reviewMartial,reviewLatest,sustainBubble,heal,worldSettings,signatureAction,boostLowerTrait,deadlyElements,elementalManeuver,elementalProtection,areaProtection,elementalSurf,sustainSurf,analyseFoe,awareness,resolveBendingArea,resolveRulebookTechnique});
 });
 Hooks.once("ready",()=>{
   // SWADE's alternate compendium view groups Actors by type and hides their folders.
   useRosterFolders();
-  void migrateAvatarContent().then(initializeCharacters).catch(report);
+  void installRulebookUpdate().then(migrateAvatarContent).then(initializeCharacters).catch(report);
 });

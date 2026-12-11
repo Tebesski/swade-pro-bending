@@ -111,14 +111,19 @@ const leagueAdjustments = {
   "Sialiq":{powers:["elemental-maneuver","quicken","impede","water-entangle"]},
   "Zerika Ito":{powers:["launch","elemental-barrage","analyse-foe","deadly-elements"]},
   "Yun-Seo Min":{edges:["close-combat-specialist","brave"]},
-  "Aseno Hase":{skills:{Shooting:8}}, "Aputik":{skills:{Shooting:8}},
+  "Aseno Hase":{skills:{Shooting:8}}, "Aputik":{skills:{Shooting:6,Eloquence:8},powers:["impede","relief","water-armour"]},
   "Ikkat":{skills:{Shooting:8}}, "Yori":{skills:{Shooting:6}},
   "Tullik":{skills:{Shooting:10},armor:2,edges:["close-combat-specialist","reliable","efficient-bending"]}, "Wen Qing":{skills:{Shooting:8}}, "Akemi Tada":{armor:2},
   "Nuvak of the North":{skills:{Shooting:10},powers:["water-move","water-entangle","impede","launch"]}, "Xiulan":{skills:{Shooting:10},armor:1},
-  "Azuna Hayase":{skills:{Shooting:10}}, "Saaniq":{skills:{Shooting:10},extraEdges:["deadly-hurl"]},
-  "Arnaq":{skills:{Shooting:10},armor:2,powers:["elemental-maneuver","water-entangle","impede","water-armour"]}, "Meiko":{skills:{Shooting:10},extraEdges:["deadly-hurl"]},
-  "Zairen Inoue":{armor:1}, "Jian Zhen":{parry:0,skills:{Shooting:10}}, "Luak":{skills:{Shooting:10},armor:2}, "Ming Lan":{skills:{Shooting:10}},
-  "Raezan Kaji":{skills:{Shooting:12}}, "Vakka of the South":{skills:{Shooting:10}}
+  "Azuna Hayase":{skills:{Shooting:10,Athletics:12},extraEdges:["quick"]}, "Saaniq":{skills:{Shooting:10},extraEdges:["deadly-hurl"]},
+  "Arnaq":{skills:{Shooting:10},armor:2,powers:["elemental-maneuver","water-entangle","impede","water-armour"]}, "Meiko":{skills:{Shooting:12},extraEdges:["deadly-hurl"]},
+  "Zairen Inoue":{armor:1,powers:["burst","blast","fan-the-flames","analyse-foe"]},
+  "Jian Zhen":{parry:0,skills:{Shooting:10}}, "Luak":{skills:{Shooting:10},armor:2}, "Ming Lan":{skills:{Shooting:10}},
+  "Raezan Kaji":{skills:{Shooting:12},powers:["launch","blind","deadly-elements","jet","analyse-foe"]},
+  "Baijin":{skills:{Fighting:10},powers:["deadly-elements","havoc","tremor","earth-armour"]},
+  "Sazana Mori":{powers:["launch","deadly-elements","jet","quicken"]},
+  "Oren Tsai":{powers:["burst","elemental-maneuver","barrier","tremor"]},
+  "Goro Zheng":{powers:["deadly-elements","elemental-maneuver","barrier","shield"]}
 };
 
 export function buildProBenders(packs, stable, uuid) {

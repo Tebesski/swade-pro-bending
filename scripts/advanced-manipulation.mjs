@@ -1,12 +1,12 @@
-import {ID,EFFECTS,TEMPLATES,dialog,escape,flag,macroTarget,packDoc,selectedActor,requireOwner,report,contentQueue} from "./shared.mjs";
+import {ID,EFFECTS,TEMPLATES,dialog,escape,flag,macroTarget,packDoc,selectedActor,requireOwner,report,contentQueue,skill} from "./shared.mjs";
 import {changeSignature,normalizeFlags} from "../../swade-better-effects/scripts/rules.mjs";
 
 const KEY="advanced-elemental-manipulation";
 export const SURF_ID="b814c2a930cf4982";
-const icons={protection:"icons/svg/holy-shield.svg",area:"icons/svg/aura.svg",surf:"icons/svg/wingfoot.svg"};
-const macroIds={protection:"a270bc459e3f410d",area:"efb68a432ccf49a0",surf:"2c098e4d14e946ab"};
-const names={protection:"Elemental Protection",area:"Area Protection",surf:"Elemental Surf"};
-const fns={protection:"elementalProtection",area:"areaProtection",surf:"elementalSurf"};
+const icons={protection:"icons/svg/holy-shield.svg",area:"icons/svg/aura.svg",surf:"icons/svg/wingfoot.svg",sustain:"icons/svg/wingfoot.svg"};
+const macroIds={protection:"a270bc459e3f410d",area:"efb68a432ccf49a0",surf:"2c098e4d14e946ab",sustain:"20dbc68fb95a4d3a"};
+const names={protection:"Elemental Protection",area:"Area Protection",surf:"Elemental Surf",sustain:"Sustain Surf"};
+const fns={protection:"elementalProtection",area:"areaProtection",surf:"elementalSurf",sustain:"sustainSurf"};
 export const advancedMacros=()=>Object.keys(names).map(key=>({_id:macroIds[key],name:names[key],type:"script",scope:"global",img:icons[key],
   flags:{[ID]:{key:`advanced-${key}`}},command:`try { await game.modules.get("${ID}").api.${fns[key]}(typeof actor === "undefined" ? undefined : actor); } catch(error) { ui.notifications.error(error.message); }`}));
 export const advancedActions=Object.fromEntries(Object.keys(names).map(key=>[key,{name:names[key],type:"macro",macroActor:"self",uuid:`Compendium.${ID}.macros.Macro.${macroIds[key]}`} ]));
@@ -70,6 +70,17 @@ export async function elementalSurf(caster=selectedActor()) {
   const previous=caster.effects.find(effect=>flag(effect,"elementalSurf"));
   if(previous){await previous.update({disabled:false});return;}
   return apply(caster,surfEffect(),caster.uuid);
+}
+export async function sustainSurf(caster=selectedActor()) {
+  requireOwner(caster);
+  const effect=caster.effects.find(e=>flag(e,"elementalSurf")&&e.active);
+  if (!effect) throw new Error("Start Elemental Surf first.");
+  const bending=skill(caster,"Bending");
+  const options={avatarNoBacklash:true,flavour:names.sustain};
+  const roll=await (bending?caster.rollSkill(bending.id,options):caster.makeUnskilledAttempt(options));
+  if (!roll || roll.total>=4&&!roll.isCritfail || !effect.active) return;
+  if (await dialog().confirm({window:{title:names.sustain},content:"<p>End Surf if the final Bending roll failed.</p>",
+    yes:{label:"End Surf"},no:{label:"Keep Surf"},rejectClose:false})) await effect.update({disabled:true});
 }
 export function installAdvancedManipulation() {
   CONFIG.queries[`${ID}.elementalProtection`]=async({casterUuid,tokenUuid,flags},{user})=>{

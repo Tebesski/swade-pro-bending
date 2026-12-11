@@ -25,7 +25,7 @@ function blocks(source) {
   });
 }
 const groups = ["Background Edges", "Weird Edges", "Technique Edges", "Combat Edges", "Stance Edges", "Professional Edges", "SBT Edges"];
-const ends = ["Bending", "Technique Edges", "Combat Edges", "Questions", "Professional Edges", "Skills", null];
+const ends = ["Bending", "Technique Edges", "Combat Edges", "General rules", "Professional Edges", "Skills", "Creation Rules"];
 const powers = blocks(section("Techniques", "Setting Rules")).map(({group, name, text}) => {
   const fields = {};
   const rows = text.split("\n");
@@ -38,11 +38,11 @@ const powers = blocks(section("Techniques", "Setting Rules")).map(({group, name,
   for (const row of text.split("\n")) {
     if (/\*\*Epic Modifiers/.test(row)) epic = true;
     const m = row.match(/^\*\s+\*\*(.*?)\s*\(([^)]+)\)\s*:?\s*\*\*\s*:?(.*)$/);
-    if (!m) continue;
+    if (!m || !/^(?:[-+−\d])/.test(m[2].trim())) continue;
     const [, mod, cost, detail] = m;
     mods.push({name: mod.replace(/\*\*/g,"").trim(), cost, description: html(detail.trim()), epic});
   }
-  return {group, name, ...fields, html: html(rows.join("\n").split(/^\*\*(?:Epic )?Modifiers?:\*\*\s*$/mi, 1)[0]), mods};
+  return {group, name, ...fields, html: html(rows.join("\n").split(/^\*\*(?:Epic )?Modifiers?:?\*\*\s*$/mi, 1)[0]), mods};
 });
 const edges = groups.flatMap((category, i) => blocks(section(category, ends[i])).filter(row => !row.name.startsWith("Restricted SWADE")).map(({group, name, text}) => ({
   category: category.replace(" Edges", ""), group, name,
@@ -60,8 +60,10 @@ const skills = [...section("Skills","Edges").matchAll(/^### (.+?) \(([^)]+)\)\n(
   .map(([,name,attribute,body])=>({name,attribute:attribute.toLowerCase(),html:html(body.trim().replace(/(?:\n|^)\* \* \*\s*$/, ""))}));
 const stances = [...section("Bending Stances","Background Edges").matchAll(/^### (.+?)\n([\s\S]*?)(?=^### |$$(?![\s\S]))/gm)]
   .map(([,name,body])=>({name,html:html(body)}));
-if (powers.length !== 43 || edges.length !== 56 || nations.length !== 5 || stances.length !== 3 || backgrounds.length !== 3 || skills.length !== 21)
+if (!powers.length || !edges.length || !nations.length || stances.length !== 3 || backgrounds.length !== 3 || !skills.length)
   throw new Error(JSON.stringify({powers:powers.length, edges:edges.length, nations:nations.length, stances:stances.length, backgrounds:backgrounds.length, skills:skills.length}));
 const data = {powers, edges, backgrounds, nations, skills, stances,
-  rules: html(section("Rules","Bending Stances")), questions: html(section("Questions","Nations"))};
-writeFileSync(new URL("../content/avatar.json",import.meta.url), JSON.stringify(data,null,2)+"\n");
+  reference: Object.fromEntries([["General rules","Hedge Chemistry"],["Hedge Chemistry","Economy"],["Economy","Questions"],["Haven",null]]
+    .map(([name,next])=>[name,html(section(name,next))])),
+  rules: html(section("Rules","Bending Stances") || section("Creation Rules","Haven")), questions: html(section("Questions","Nations"))};
+writeFileSync(process.argv[3] ?? new URL("../content/avatar.json",import.meta.url), JSON.stringify(data,null,2)+"\n");

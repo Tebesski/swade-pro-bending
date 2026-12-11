@@ -1,3 +1,5 @@
+import {fileURLToPath} from "node:url";
+import {buildAuthoringReport} from "../../swade-better-setting/tools/authoring/audit.mjs";
 import {createHash} from "node:crypto";
 import {readFileSync, writeFileSync} from "node:fs";
 import {ID, POWERS, EFFECTS, TEMPLATES, slug} from "../scripts/shared.mjs";
@@ -14,12 +16,17 @@ import {advancedActions,advancedMacros,protectionArea,surfDocument} from "../scr
 import {analyseAction,analyseMacro} from "../scripts/analyse-foe.mjs";
 import {awarenessAction,awarenessMacro} from "../scripts/awareness.mjs";
 import {bendingAreaConfig,areaResolverMacro} from "../scripts/bending-areas.mjs";
+import {edgeAid} from "./edge-rules.mjs";
+import {barrierAutomation,rulebookAction,rulebookMacro} from "../scripts/rulebook-techniques.mjs";
+import {applyTableConfiguration} from "./table-config.mjs";
 
 const rules = JSON.parse(readFileSync(new URL("../content/avatar.json", import.meta.url)));
+const configuration = JSON.parse(readFileSync(new URL("../content/table-config.json", import.meta.url)));
 const stable = key => createHash("sha256").update(`avatar:${key}`).digest("hex").slice(0,16);
 const pack = {};
 const add = (p, doc) => ((pack[p] ??= []).push(doc), doc);
-const documentId = (p,key) => stable(`${p}/${p==="bending-kit" ? key.replace(/^earth-(?=hurl|assault)/,"elemental-") : key}`);
+const documentId = (p,key) => (p==="techniques" && configuration.techniques[key]?._id) ||
+  stable(`${p}/${p==="bending-kit" ? key.replace(/^earth-(?=hurl|assault)/,"elemental-") : key}`);
 const uuid = (p, key, type = "Item") => `Compendium.${ID}.${p}.${type}.${documentId(p,key)}`;
 const link = (p,key,label,type) => `@UUID[${uuid(p,key,type)}]{${label}}`;
 const revision = 2;
@@ -93,7 +100,8 @@ for (const [key,name,desc] of [
   ["vortex","Elemental Vortex","Light Cover and −2 incoming damage against ranged attacks. Adjudicate concealment and adjacent Agility rolls separately."],
   ["paralysis","Paralysis","The recipient’s ground Pace is 0. Use the Technique text to resolve its other movement modes, actions on a raise, and Vigor recovery. Remove the effect on recovery."],
   ["quicken","Quicken: Speed","Doubles Pace and running. On a raise, use the raise effect."],
-  ["quicken-raise","Quicken: Speed (Raise)","Doubles Pace and running and ignores the running penalty."]
+  ["quicken-raise","Quicken: Speed (Raise)","Doubles Pace and running and ignores the running penalty."],
+  ["quicken-mercurial","Quicken: Mercurial","Reduce the total Multi-Action penalty by 2 while the Speed effect lasts."]
 ]) {
   const elemental = rollFlag("elemental-weapon");
   const bending = any(elemental,rollFlag("bending-technique"),rollFlag("bending"));
@@ -105,7 +113,7 @@ for (const [key,name,desc] of [
   const changes = armour ? [change("system.stats.toughness.armor",key.endsWith("-raise")?4:2)] :
     key.startsWith("numb") ? [change("system.woundsOrFatigue.ignored",key.endsWith("-raise")?2:1,"upgrade")] :
     key==="paralysis" ? [change("system.pace.ground",0,"override")] :
-    key.startsWith("quicken") ? [change("system.pace.ground",2,"multiply"),change("sbe.modifyFlag","avatar-quicken"),...(key.endsWith("-raise")?[change("sbe.modifyFlag","avatar-no-running-penalty")]:[])] :
+    ["quicken","quicken-raise"].includes(key) ? [change("system.pace.ground",2,"multiply"),change("sbe.modifyFlag","avatar-quicken"),...(key.endsWith("-raise")?[change("sbe.modifyFlag","avatar-no-running-penalty")]:[])] :
     key === "berserk" ? [change("system.attributes.strength.die.sides",2),change("system.stats.toughness.value",2),change("system.wounds.ignored",1),change("system.stats.parry.value",-2)] : [];
   const conditional = {
     legs:[sbeRule("global:trait",-1,bending),sbeRule("outgoing-damage",-1,bending)],
@@ -115,11 +123,12 @@ for (const [key,name,desc] of [
     berserk:[sbeRule("outgoing-damage",2,any(elemental,rollFlag("melee"),rollFlag("damaging-technique")))],
     vortex:[sbeRule("target-roll:targetAttackRanged",-2),sbeRule("incoming-damage",-2,rollFlag("ranged"))],
     deadly:[sbeRule("outgoing-damage",2,elemental)],
-    "deadly-raise":[sbeRule("outgoing-damage",4,elemental)]
+    "deadly-raise":[sbeRule("outgoing-damage",4,elemental)],
+    "quicken-mercurial":[sbeRule("map",-2,actorFlag("avatar-quicken"))]
   }[key] ?? [];
   item("effects",key,name,`${EFFECTS}.effect`,{description:`<p>${desc}</p>`},{effects:[effect("effects",key,name,{description:`<p>${desc}</p>`,changes,rules:conditional,
     meta:{[key]:true,...(armour?{wornArmour:true}:{})},duration,visible:!!duration,
-    tags:[...(ice?["ice-armour","fire-resistance"]:[]),...({cold:["cold-hazard"],onslaught:["avatar-onslaught-same-target"],movement:["forced-movement"],turtle:["avatar-defending"],hampering:["leaving-threat-zone"]}[key] ?? [])],statuses:({havoc:["distracted"],unleash:["vulnerable"]}[key] ?? [])})]});
+    tags:[...(ice?["ice-armour","fire-resistance"]:[]),...({legs:["avatar-hands-disabled"],cold:["cold-hazard"],onslaught:["avatar-onslaught-same-target"],movement:["forced-movement"],turtle:["avatar-defending"],hampering:["leaving-threat-zone"]}[key] ?? [])],statuses:({havoc:["distracted"],unleash:["vulnerable"]}[key] ?? [])})]});
 }
 const rank = {Novice:0,Seasoned:1,Veteran:2,Heroic:3,Legendary:4};
 const requirements = row => (row.requirements ? row.requirements.split(/,\s*|\s+or\s+(?=[A-Z])/g) : ["Novice"]).map((text,i,arr) => {
@@ -138,15 +147,36 @@ for (const row of rules.edges) {
   const weaponChange = (kind,field,value) => Object.keys(ELEMENTS).flatMap(element=>[false,true].map(off=>
     change(`@Weapon{${weaponName(element,kind,off)}}[system.${field}]`,value,"override")));
   const changes = {
+    "hurler":[...weaponChange("assault","range","3/6/12"),...weaponChange("assault","rangeType",2)],
     "leg-work":weaponChange("hurl","range","8/16/34"),
     "deadly-hurl":weaponChange("hurl","damage","2d8"),
     "fatal-hurl":weaponChange("hurl","damage","2d10").map(change=>({...change,priority:60})),
-    "deadly-assault":weaponChange("assault","damage","@str+d8")
+    "deadly-assault":weaponChange("assault","damage","@str+d8"),
+    "lightningbending":["hurl","assault"].flatMap(kind=>[false,true].map(off=>
+      change(`@Weapon{${weaponName("fire",kind,off)}}[system.isHeavyWeapon]`,true,"override")))
   }[key] ?? [];
   const defensive = actorFlag("avatar-defensive");
   const offensive = actorFlag("avatar-offensive");
   const resistMovement = any(rollFlag("forced-movement"), actorFlag("forced-movement"));
+  const elemental = itemFlag("elemental-weapon");
+  const damage = any(elemental,itemFlag("damaging-technique"),rollFlag("damaging-technique"));
+  const technique = itemFlag("bending-technique");
+  const techniqueNames = (...names) => any(...names.map(name=>itemFlag(`technique-${name}`)));
   const edgeRules = {
+    "faith-s-favoured":[sbeRule("global:trait",1,all(technique,rollFlag("card-face"),not(rollFlag("card-joker")))),
+      sbeRule("global:trait",2,all(technique,rollFlag("card-joker")))],
+    "extra-effort":[sbeRule("global:trait",2,technique)],
+    "chakra-drain":[sbeRule("global:trait",4,technique)],
+    "metalbending":[sbeRule("global:ap",2,elemental)],
+    "glassbending":[sbeRule("outgoing-damage",2,damage)],
+    "crystalbending":[sbeRule("outgoing-damage",2,damage),sbeRule("global:ap",2,damage)],
+    "sandbending":[sbeRule("global:trait",1,techniqueNames("veil","impede"))],
+    "mudbending":[sbeRule("global:trait",1,techniqueNames("veil","impede"))],
+    "pigmentbending":[sbeRule("global:trait",1,techniqueNames("blind","disguise"))],
+    "icebending":[sbeRule("outgoing-damage",1,itemFlag("damaging-technique"))],
+    "ice-claws":[sbeRule("global:ap",1,elemental)],
+    "lightningbending":[sbeRule("global:ap",4,elemental),sbeRule("global:attack",2,all(elemental,targetFlag("metallic")))],
+    "blue-flames":[sbeRule("global:ap",2,all(damage,any(itemFlag("fire"),rollFlag("fire"))))],
     "experienced-healer": [sbeRule("global:trait",2,rollFlag("healing"))],
     "elemental-onslaught": [sbeRule("map",-1,all(offensive,actorFlag("avatar-onslaught-same-target")))],
     "mountain-stance": [sbeRule("armor",1,defensive),sbeRule("global:trait",1,all(defensive,resistMovement))],
@@ -161,12 +191,18 @@ for (const row of rules.edges) {
       sbeRule("global:trait",1,all(itemFlag("mastered-technique-1"),not(itemFlag("mastered-technique-2"))))]
   }[key] ?? [];
   const meta = {"experienced-healer":{experiencedHealer:true},"close-combat-specialist":{closeCombatSpecialist:true},"shadow-training":{shadowTraining:true},"leg-work":{elementalReach:true}}[key] ?? {};
+  const toggle = new Set(["extra-effort","chakra-drain","glassbending","crystalbending","sandbending","mudbending",
+    "pigmentbending","icebending","ice-claws","lightningbending","blue-flames"]).has(key);
   const effects = changes.length || edgeRules.length || Object.keys(meta).length
-    ? [effect("edges",key,row.name,{transfer:true,changes,rules:edgeRules,meta})] : [];
+    ? [effect("edges",key,row.name,{transfer:true,changes,rules:edgeRules,meta,
+      tags:key==="leg-work"?["avatar-leg-work"]:[],disabled:toggle,visible:toggle})] : [];
   const extra = {berserk:"berserk","leg-work":"legs","elemental-onslaught":"onslaught","turtle-shell":"turtle","unleash-elements":"unleash",
     "mountain-stance":"movement","hampering-stance":"hampering"}[key];
   const mastery = key==="shadow-training" ? "<p>Better Effects applies the opposed and Toughness bonuses when the attacker’s roll carries your element flag. Martial Bending includes its Parry bonus. For other Parry-based attacks, include the bonus when resolving the hit.</p>" : key==="bending-mastery" ? "<p>Use the Technique’s Better Effects Flags to mark one Technique with <strong>mastered-technique-2</strong>, or two Techniques with <strong>mastered-technique-1</strong>. Clear the flags or disable this Edge’s effect to turn off the bonus.</p>" : "";
-  const desc = row.html + mastery + (extra ? `<p>Table aid: ${link("effects",extra,pack.effects.find(doc=>doc.flags[ID].key===extra).name)}.</p>` : "");
+  const unlocks = {bonebending:[["earth-puppet","Puppet (Earth)"]],bloodbending:[["water-puppet","Puppet (Water)"],["paralysis","Paralysis"]],spiritbending:[["banish","Banish"]]}[key] ?? [];
+  const desc = row.html + mastery + (extra ? `<p>Table aid: ${link("effects",extra,pack.effects.find(doc=>doc.flags[ID].key===extra).name)}.</p>` : "") +
+    (edgeAid[key] ? `<p>${edgeAid[key]}</p>` : "") +
+    (unlocks.length ? `<p>${unlocks.map(([key,name])=>link("techniques",key,name)).join(" · ")}</p>` : "");
   item("edges",key,row.name,"edge",{description:desc,category:row.category === "Technique" ? "Technique" : row.category,requirements:requirements(row)},
     {effects,folder:edgeFolders.get(group),meta:{stance:row.stance,element:row.group && row.group !== "Universal" ? row.group.toLowerCase() : "",requirements:row.requirements}});
 }
@@ -183,15 +219,17 @@ for (const row of rules.nations) {
     "fire-nation":{attrs:["agility","smarts"],grants:[arrogant,driven]},
     "water-tribe":{attrs:["vigor"],grants:[thumbs,outsider,grant("edges","icebending","Icebending")]},
     "swamp-people":{attrs:["vigor"],grants:[outsider,grant("edges","plantbending","Plantbending")],skills:["Boating","Survival"]},
+    "sand-nomads":{attrs:["vigor"],grants:[outsider,grant("edges","sandbending","Sandbending")],skills:["Boating","Survival"]},
     republican:{grants:[]}
   }[key];
+  const chooseHindrance = ["swamp-people","sand-nomads"].includes(key);
   const extra = key==="water-tribe" ? `<p>Cold resistance: ${link("effects","cold","Resist Cold")}.</p>` :
-    key==="swamp-people" ? `<p>Choose <strong>one</strong>: @UUID[${illiterate.uuid}]{Illiterate (Minor)} or @UUID[${thumbs.uuid}]{All Thumbs (Minor)}. You will be prompted when adding this Nation.</p>` : "";
+    chooseHindrance ? `<p>Choose <strong>one</strong>: @UUID[${illiterate.uuid}]{Illiterate (Minor)} or @UUID[${thumbs.uuid}]{All Thumbs (Minor)}. You will be prompted when adding this Nation.</p>` : "";
   const nationRules = key==="water-tribe" ? [sbeRule("attribute:vigor",4,any(rollFlag("cold-hazard"),actorFlag("cold-hazard")))] : [];
   const changes = (options.attrs ?? []).map(a=>change(`system.attributes.${a}.die.sides`,2));
   for (const name of options.skills ?? []) changes.push(change(`@Skill{${name}}[system.die.sides]`,2));
-  const choices = key==="swamp-people" ? [illiterate,thumbs] : undefined;
-  const choiceSets = choices?.length ? [{title:"Choose a Swamp People Hindrance",choice:null,choices:choices.map(hindrance=>({
+  const choices = chooseHindrance ? [illiterate,thumbs] : undefined;
+  const choiceSets = choices?.length ? [{title:`Choose a ${row.name} Hindrance`,choice:null,choices:choices.map(hindrance=>({
     name:hindrance.name+" (Minor)",addToName:false,mutation:{
       system:{grants:[...options.grants,hindrance]},flags:{[ID]:{choicesMade:{swamp:hindrance.uuid}}}
     }
@@ -237,16 +275,19 @@ const pendingArea = new Set(["blind","banish","earth-entangle","water-entangle",
 const damageAdd = (id, formula) => ({id,type:"addDamageDice",enabled:true,system:{formula}});
 const behavior = (id,type,system,triggers = ["onPlace"]) => ({id,type,enabled:true,system,triggers});
 const rename = {"earth-armour":"Armour in Earth","water-armour":"Armour in Ice","earth-entangle":"Entangle (Earth)","water-entangle":"Entangle (Water)",
+  "earth-puppet":"Puppet (Earth)","water-puppet":"Puppet (Water)","earth-suffocate":"Suffocate (Earth)","water-suffocate":"Suffocate (Water)",
+  "water-banish":"Banish (Water)",
   "earth-shelter":"Shelter (Earth)","water-shelter":"Shelter (Water)","earth-move":"Move (Earth)","water-move":"Move (Water)"};
 for (const row of rules.powers) {
   const element = row.group.toLowerCase();
   const nameKey = slug(row.name);
-  const key = ["armour","entangle","shelter","move"].includes(nameKey) ? `${element}-${nameKey}` : nameKey;
+  const key = ["armour","entangle","shelter","move","puppet","suffocate"].includes(nameKey) ? `${element}-${nameKey}` : nameKey;
   const shapes = [...(area[key] ?? [])];
   const mods = row.mods.map(mod => {
     const id = slug(mod.name);
     let penalties = [...mod.cost.replace(/-\s+(\d)/g,"-$1").matchAll(/[+−-]\d+/g)].map(m=>Number(m[0].replace("−","-")));
-    if (!penalties.length && mod.cost.trim()==="-") penalties = [0];
+    if (!penalties.length && /^(?:-|0)$/.test(mod.cost.trim())) penalties = [0];
+    if (key==="detect-conceal-chi" && id==="duration") penalties=[-1,-2,-3,-4,-5];
     if (/to -3/.test(mod.cost)) penalties = [-1,-2,-3];
     if (key==="seismic-sense"&&id==="range") penalties=[-2,-4,-6];
     const replacement = (shape, target) => ({id:`${id}-shape-${target}`,type:"changeTemplate",enabled:true,system:{replacements:{[shape]:target}}});
@@ -266,6 +307,7 @@ for (const row of rules.powers) {
     if (key==="damage-field"&&id==="damage") options=options.map(o=>({...o,changes:[{id:"bigger-damage",type:"increaseDieType",enabled:true,system:{steps:"1",scope:"base"}}]}));
     if (id==="cone" && key==="tremor") options=options.map(o=>({...o,templateChanges:[replacement("medium","cone")]}));
     if (id==="damage" && ["blast","burst"].includes(key)) options=options.map(o=>({...o,changes:[damageAdd("extra-damage","1d6")]}));
+    if (key==="burst" && id==="small-cone") options=options.map(o=>({...o,templateChanges:[replacement("cone","scone")]}));
     if (id.startsWith("greater-") && ["blast","burst"].includes(key)) options=options.map(o=>({...o,changes:[damageAdd("greater-damage","2d6")]}));
     if (key==="damage-field" && id==="greater-damage-field") options=options.map(o=>({...o,changes:[{id:"bigger-damage",type:"increaseDieType",enabled:true,system:{steps:"1",scope:"base"}},damageAdd("greater-field","1d6")]}));
     if (id==="duration" || id==="lasting-flames") {
@@ -276,13 +318,27 @@ for (const row of rules.powers) {
     return {id,name:mod.epic?`${mod.name} (Epic)`:mod.name,description:mod.description,options};
   }).filter(m=>m.options.length);
   const flags = {
-    [EFFECTS]:{tags:["bending-technique",...(offensive.has(key)?["offensive-technique"]:[]),...(direct.has(key)?["damaging-technique"]:[]),...(element!=="universal"?[element]:[])]},
+    [EFFECTS]:{tags:["bending-technique",`technique-${nameKey}`,...(offensive.has(key)||["suffocate","puppet"].includes(nameKey)?["offensive-technique"]:[]),...(direct.has(key)?["damaging-technique"]:[]),...(element!=="universal"?[element]:[])]},
     [POWERS]:{powerModifiers:mods.map(m=>({...m,options:m.options.map(({templateChanges,...o})=>o)}))}
   };
   if (raisedDamage.has(key)) flags[POWERS].powerRaises=[{id:"raise-1",level:1,changes:[damageAdd("raise-damage","1d6")]}];
   const applied = {"deadly-elements":["deadly","deadly-raise"],"earth-armour":["earth-armour","earth-armour-raise"],
     "water-armour":["ice-armour","ice-armour-raise"],quicken:["quicken","quicken-raise"],havoc:["havoc"],paralysis:["paralysis"],"elemental-vortex":["vortex"]}[key];
   if (applied && key!=="deadly-elements") flags[POWERS].applyEffects={base:uuid("effects",applied[0]),...(applied[1]?{raised:uuid("effects",applied[1])}:{})};
+  if (key==="quicken") {
+    flags[POWERS].applyEffects.modifiers={mercurial:{pm2:[uuid("effects","quicken-mercurial")]}};
+    flags[POWERS].applyEffects.modes={modifiers:{mercurial:{pm2:"add"}}};
+  }
+  if (key==="relief") flags[POWERS].applyEffects={base:uuid("effects","numb"),raised:uuid("effects","numb-raise")};
+  if (key==="barrier") flags[TEMPLATES]={automation:barrierAutomation};
+  if (nameKey==="puppet" || nameKey==="suffocate") {
+    const desc=nameKey==="puppet" ? "Apply after failed resistance. Resolve each command and any resistance to a harmful command at the table." :
+      "Apply after failed resistance. Track breath from the casting result. Resolve the escape action, Fatigue, and Violent Choke at the table.";
+    const marker=effect("techniques",key,rename[key],{description:`<p>${desc}</p>`,duration:{units:"rounds",value:Number(row.duration),expiry:"turnEnd"},
+      changes:nameKey==="suffocate"?[{...change("sbe.restrict",""),value:{traits:[],linkedAttributes:[],rollFlags:["requires-mouth","requires-nose"]}}]:[],visible:true});
+    item("effects",key,rename[key],`${EFFECTS}.effect`,{description:marker.description},{effects:[marker]});
+    flags[POWERS].applyEffects={base:uuid("effects",key)};
+  }
   if (shapes.length) {
     const d = Number(row.duration?.match(/^\d+(?=\s*round|$)/)?.[0]);
     const unit = row.duration==="1 day" ? "days":"rounds";
@@ -292,6 +348,10 @@ for (const row of rules.powers) {
       modifiers:mods.map(m=>({...m,options:m.options.map(({templateChanges,changes,...o})=>({...o,changes:templateChanges??[]}))})),
       behaviors:key==="impede"?[behavior("rough-ground","difficultTerrain",{multiplier:2})]:[]
     }};
+    if (["tremor","havoc","jet"].includes(key)) {
+      flags[TEMPLATES].automation.expiration={enabled:false};
+      flags[TEMPLATES].automation.selectTokensOnPlacement=true;
+    }
   }
   const description = (row.rank ? "" : "<p><strong>Rank:</strong> Not specified in Avatar.md.</p>") + row.html +
     (key==="relief" ? `<p>For Numb, apply ${link("effects","numb","Numb")} or ${link("effects","numb-raise","Numb (Raise)")}.</p>` : "") +
@@ -320,7 +380,7 @@ for (const row of rules.powers) {
     technique.flags[ID].bendingAreaRevision=1;
     delete technique.flags[POWERS].applyEffects;
     if(key==="elemental-barrage"){
-      technique.flags[POWERS].powerModifiers=[];technique.flags[POWERS].powerRaises=[];
+      technique.flags[POWERS].powerRaises=[];
       technique.system.templates={cone:true};
     }else technique.system.templates={small:true};
     if(["earth-entangle","water-entangle"].includes(key)){
@@ -334,6 +394,8 @@ for (const row of rules.powers) {
     technique.system.description=MANEUVER_DESCRIPTION;
     technique.flags[ID].maneuverRevision=2;
   }
+  const action=rulebookAction(key);
+  if (action) (pack.techniques.at(-1).system.actions.additional??={}).rulebook=action;
 }
 add("techniques", JSON.parse(readFileSync(new URL("../content/puppet.json", import.meta.url))));
 const commands = {
@@ -375,6 +437,8 @@ add("effects",surfDocument());
 add("macros",analyseMacro());
 add("macros",awarenessMacro());
 add("macros",areaResolverMacro());
+add("macros",rulebookMacro);
+applyTableConfiguration(pack,configuration,rulebookAction);
 add("rules",{_id:stable("rules/avatar"),name:"Avatar: Pro-Bending",pages:[
   {name:"At the Table",text:{format:1,content:`<h2>Getting started</h2><p>Drop a Nation and (for a bender) a Bending Background onto the actor. ${link("macros","setup","Avatar Setup","Macro")} handles your choices and can replace missing starter items or rule effects. Learn further Techniques by dragging them onto the sheet.</p>
   <p>A Bending Background grants Hurl and Assault for its element in both hands. Adding a generically named power to the actor's sheet adds the element to its name.</p>
@@ -383,7 +447,8 @@ add("rules",{_id:stable("rules/avatar"),name:"Avatar: Pro-Bending",pages:[
   <p>Use ${link("macros","mundane-healing","Mundane Healing","Macro")}, ${link("macros","water-healing","Waterbending Healing","Macro")} or ${link("macros","accelerated-recovery","Accelerated Recovery","Macro")} with a medic selected and patient(s) targeted. For patients the caster cannot edit, the GM runs the macro.</p>
   <p>${link("macros","world-settings","Avatar World Settings","Macro")} is an optional GM action. More Skill Points and advancement awards are character creation and progression choices; track them at the table.</p>`}},
   {name:"Setting Rules",text:{format:1,content:rules.rules}},
-  {name:"Character Questions",text:{format:1,content:rules.questions}}
+  {name:"Character Questions",text:{format:1,content:rules.questions}},
+  ...Object.entries(rules.reference??{}).map(([name,content])=>({name,text:{format:1,content}}))
 ].map(page=>({...page,_id:stable(`rules/page/${page.name}`),type:"text",title:{show:true,level:1}}))});
 const installedIndex = process.argv.indexOf("--installed-roster");
 if (installedIndex!==-1) {
@@ -396,5 +461,9 @@ if (installedIndex!==-1) {
   writeFileSync(output,JSON.stringify(roster,null,2)+"\n");
 } else {
   pack["pro-benders"] = buildProBenders(pack,stable,uuid);
-  writeFileSync(new URL("../content/packs.json",import.meta.url),JSON.stringify(pack,null,2)+"\n");
+  if (process.argv[2]?.startsWith("--authoring-")) {
+    const root = new URL("../",import.meta.url);
+    const manifest = JSON.parse(readFileSync(new URL("module.json",root),"utf8"));
+    buildAuthoringReport(fileURLToPath(root),manifest,pack,process.argv.slice(2));
+  } else writeFileSync(new URL("../content/packs.json",import.meta.url),JSON.stringify(pack,null,2)+"\n");
 }

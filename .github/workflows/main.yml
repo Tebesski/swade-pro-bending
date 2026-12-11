@@ -112,6 +112,9 @@ jobs:
                 `# The files that will be included.` \
                 module.json                          \
                 README.md                            \
+                authoring.json                       \
+                AUTOMATION-REPORT.md                 \
+                AGENTS.md                            \
                 content/                             \
                 scripts/                             \
                 styles/                              \

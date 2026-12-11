@@ -28,8 +28,15 @@ export function bendingAreaConfig(key) {
  if(vortex)config.behaviors.push(
   behavior("vortex-cover","addCover",{level:"light"},["whileWithin"]),
   behavior("vortex-defence","addEffect",{effectUuid:"",effects:[vortexDefence()],removeOnExit:true,duration:{enabled:false}},["whileWithin"],{target:"placer"}));
- else config.raises=[{id:"raise-1",level:1,mode:"extend",changes:[edit("area-check","system.modifier",-2),
-  {id:"barrage-raised-damage",type:"addDamageDice",enabled:true,system:{formula:"1d6"}}]}];
+ else {
+  config.raises=[{id:"raise-1",level:1,mode:"extend",changes:[edit("area-check","system.modifier",-2),
+   {id:"barrage-raised-damage",type:"addDamageDice",enabled:true,system:{formula:"1d6"}}]}];
+  config.modifiers=[
+   ["selective","Selective",2,[edit("area-resolver","excludedFlags","barrage-exempt")]],
+   ["moving","Moving",4,[{id:"barrage-sweep",type:"changeTemplate",enabled:true,system:{replacements:{},range:""}}]],
+   ["lasting","Lasting",4,[{id:"barrage-duration",type:"modifyExpiration",enabled:true,system:{expiration:"timed",duration:1,unit:"rounds"}}]]
+  ].map(([id,name,cost,changes])=>({id,name,options:[{id:`pm${cost/2}`,cost,label:"",changes}]}));
+ }
  return config;
 }
 export function entangleEffect(key,{bound=false,damage="",hardness=6}={}) {
@@ -58,7 +65,8 @@ function entangleConfig(key){
 }
 export const bendingAreaUpdate=key=>({[`flags.${TEMPLATES}.automation`]:bendingAreaConfig(key),[`flags.${ID}.bendingAreaRevision`]:1,
  ...(ENTANGLES.includes(key)?{[`flags.${ID}.areaOptions`]:false,[`flags.${POWERS}.powerModifiers`]:entangleConfig(key).modifiers.map(m=>({...m,options:m.options.map(({changes,...option})=>option)})),"system.templates.small":true}:{}),
- ...(key===KEY_B?{[`flags.${POWERS}.powerModifiers`]:[],[`flags.${POWERS}.powerRaises`]:[],"system.templates.scone":false,"system.templates.cone":true}:{}),
+ ...(key===KEY_B?{[`flags.${POWERS}.powerModifiers`]:bendingAreaConfig(key).modifiers.map(m=>({...m,options:m.options.map(({changes,...option})=>option)})),
+   [`flags.${POWERS}.powerRaises`]:[],"system.templates.scone":false,"system.templates.cone":true}:{}),
  ...(key===KEY_V?{[`flags.${POWERS}.applyEffects`]:new foundry.data.operators.ForcedDeletion(),"system.templates.medium":false,"system.templates.small":true}:{})});
 const regionActor=async region=>{
  const model=game.modules.get(TEMPLATES)?.api?.automationBehavior?.(region)?.system;
@@ -132,14 +140,17 @@ export function installBendingAreas() {
   const next=changes.shapes[0];
   const theta=Number(initial.rotation??0)*Math.PI/180,dx=Number(next.x??initial.x)-initial.x,dy=Number(next.y??initial.y)-initial.y;
   const scale=region.parent.grid.size/region.parent.grid.distance;
-  if(changes.shapes.length!==1||Math.abs(dx*Math.cos(theta)+dy*Math.sin(theta))>1||Math.hypot(dx,dy)>2*scale+1||
+  const distance=region.getFlag(TEMPLATES,"cast")?.modifiers?.includes("moving")?4:2;
+  if(changes.shapes.length!==1||Math.abs(dx*Math.cos(theta)+dy*Math.sin(theta))>1||Math.hypot(dx,dy)>distance*scale+1||
    ["radius","angle","rotation","type"].some(key=>next[key]!==undefined&&next[key]!==initial[key])) {
-   ui.notifications.warn("Barrage can sweep 2″ sideways.");return false;
+   ui.notifications.warn(`Barrage can sweep ${distance}″ sideways.`);return false;
   }
  });
  Hooks.on("updateCombat",combat=>{if(!game.user.isActiveGM)return;for(const scene of game.scenes)for(const region of scene.regions){
   const start=region.getFlag(ID,"barrageTurn");
-  if(start?.combat===combat.id&&(start.round!==combat.round||start.turn!==combat.turn))void game.modules.get(TEMPLATES).api.deleteManagedRegion(region.uuid).catch(report);
+  if(start?.combat!==combat.id || start.round===combat.round&&start.turn===combat.turn)continue;
+  if(region.getFlag(TEMPLATES,"cast")?.modifiers?.includes("lasting"))continue;
+  void game.modules.get(TEMPLATES).api.deleteManagedRegion(region.uuid).catch(report);
  }});
  Hooks.on("preCreateItem",item=>{if(KEYS.includes(flag(item,"key"))&&!flag(item,"bendingAreaRevision"))item.updateSource(bendingAreaUpdate(flag(item,"key")));});
  Hooks.on("preCreateActor",actor=>{

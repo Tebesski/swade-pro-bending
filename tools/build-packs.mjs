@@ -1,3 +1,4 @@
+import {buildAuthoringReport} from "../../swade-better-setting/tools/authoring/audit.mjs";
 import {readFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, existsSync} from "node:fs";
 import {join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -51,3 +52,4 @@ try {
     throw error;
   }
 } finally { rmSync(working,{recursive:true,force:true}); }
+buildAuthoringReport(root,manifest,packs);
