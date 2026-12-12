@@ -17,6 +17,8 @@ try {
     const {forecastEncounter} = await import("/modules/swade-better-setting/scripts/encounter-forecast.mjs");
     const pack = game.packs.get(id+".pro-benders");
     const docs = await pack.getDocuments();
+    const {applyTraitEffect} = await import("/modules/swade-pro-bending/scripts/traits.mjs");
+    const {resolveManeuver} = await import("/modules/swade-pro-bending/scripts/maneuver.mjs");
     const {signatureAction} = await import("/modules/swade-pro-bending/scripts/signatures.mjs");
     const {resolveDamage} = await import("/modules/swade-better-effects/scripts/rules.mjs");
     const {rollTarget} = await import("/modules/swade-better-effects/scripts/flags.mjs");
@@ -24,6 +26,7 @@ try {
     const teams = new Map();
     const names = [], healing = [];
     const ratings = [];
+    let worstPair = 0;
     const tiers = ["Low","Mid","High","Pro","Super Pro"];
     const {DialogV2} = foundry.applications.api, confirm = DialogV2.confirm;
     const foe = await Actor.create({name:"QA opposition",type:"npc"});
@@ -67,6 +70,20 @@ try {
           const tier = tiers.indexOf(flags.tier);
           const wounds = (flags.captain?[1,2,2,3,3]:[0,0,1,2,3])[tier];
           check(template.system.wounds.max===wounds && template.isWildcard===(wounds===3),template.name+" tier");
+          const source = template.toObject();
+          const initiative = source.system.initiative;
+          const has = key => template.itemTypes.edge.some(edge=>edge.system.swid===key);
+          check(Boolean(initiative.hasQuick)===has("quick") &&
+            Boolean(initiative.hasLevelHeaded)===has("level-headed") &&
+            Boolean(initiative.hasHesitant)===template.itemTypes.hindrance.some(h=>h.system.swid==="hesitant"),
+            template.name+" native initiative");
+          check(![...template.allApplicableEffects()].flatMap(e=>e.system.changes).some(c=>c.key.startsWith("system.initiative.")),
+            template.name+" duplicates initiative fields");
+          check(template.items.getName("Shooting").system.die.sides>=8 && template.itemTypes.weapon.length===4,template.name+" arena attack");
+          check(!template.itemTypes.skill.some(s=>["boating","vehicles","stealth","workshop","healing"].includes(s.system.swid)),
+            template.name+" arena skills");
+          check(template.itemTypes.power.some(p=>p.getFlag(id,"key")==="elemental-maneuver"),template.name+" arena setup");
+          check(/^<ul>(<li>[^<]+<\/li>){2}<\/ul>$/.test(template.system.details.notes),template.name+" arena notes");
           members.push({...flags,profile:rating.profile,strength:rating.strength});
           teams.set(flags.team,members);
         }
@@ -76,11 +93,22 @@ try {
           const action = actor.itemTypes.action.find(i=>i.getFlag(id,"signatureAction"));
           const move = action.getFlag(id,"signatureAction");
           if (template.name==="Nanuq") {
-            const feet = actor.items.getName("Fleet-Footed").effects.contents[0];
-            check(actor.system.pace.ground===8 && actor.system.pace.running.die===8,"Fleet-Footed active");
-            await feet.update({disabled:true});
-            check(actor.system.pace.ground===6 && actor.system.pace.running.die===6,"Fleet-Footed disabled");
-            await feet.update({disabled:false});
+            check(actor._source.system.initiative.hasQuick && actor.system.initiative.hasQuick,"Quick enabled in Tweaks");
+            await actor.update({"system.initiative.hasQuick":false});
+            check(!actor.system.initiative.hasQuick,"Quick can be disabled through Tweaks");
+          }
+          if (template.name==="Oren Tsai") {
+            const helper = await game.actors.importFromCompendium(pack,docs.find(d=>d.name==="Narik").id);
+            try {
+              await foe.toggleActiveEffect("vulnerable",{active:false});
+              await resolveManeuver(helper,foe,{mode:"vulnerable",resistance:"failed"});
+              check(foe.statuses.has("vulnerable"),"Narik sets up Jackal’s Mark");
+            } finally { await helper.delete(); }
+          }
+          if (flags.champion) {
+            const shooting=actor.items.getName("Shooting");
+            await applyTraitEffect(actor,{trait:"skill:"+shooting.id,raised:true});
+            check(shooting.system.die.sides===12 && shooting.system.die.modifier===1,"raised arena ally Boost");
           }
           if (flags.champion) {
             check(actor.system.attributes.spirit.unShakeBonus===2 && actor.system.attributes.vigor.unStunBonus===2,"Combat Reflexes recovery");
@@ -152,16 +180,20 @@ try {
         previousMax = Math.max(...totals);
         for (let i=0;i<division.length;i++) for (const opponent of division.slice(i+1)) {
           const match = forecastEncounter([division[i][1],opponent[1]],cap);
-          check(!match.unresolved && match.wins>match.trials*.25 && match.wins<match.trials*.75,division[i][0]+" vs "+opponent[0]);
+          const winRate = match.wins/match.trials;
+          worstPair = Math.max(worstPair,winRate,1-winRate);
+          check(!match.unresolved && winRate>.30 && winRate<.70,division[i][0]+" vs "+opponent[0]+" "+winRate);
         }
       }
-      return {docs:docs.length,folders:pack.folders.size,teams:teams.size,moves:names.length,healers:healing.length};
+      return {docs:docs.length,folders:pack.folders.size,teams:teams.size,moves:names.length,healers:healing.length,worstPair};
     } finally {
       DialogV2.confirm = confirm;
       await scene.delete();
       await foe.delete();
     }
   });
-  assert.deepEqual(result,{docs:108,folders:39,teams:20,moves:38,healers:8});
+  const {worstPair,...roster}=result;
+  assert.deepEqual(roster,{docs:108,folders:39,teams:20,moves:38,healers:4});
+  assert.ok(worstPair<.70);
   console.log(result);
 } finally { await browser.close(); }

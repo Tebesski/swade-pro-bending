@@ -22,23 +22,6 @@ const roles = {
   medic:{preset:"support",focus:"Healing",label:"Medic",skills:["Healing","Bending"]},
   mechanic:{preset:"specialist",focus:"Workshop",label:"Mechanic",skills:["Workshop","Vehicles"]}
 };
-const teamTechniqueChoices = {
-  fire:["burst","blind","deadly-elements","launch","jet","analyse-foe","blast","fan-the-flames","damage-field","boost-lower-trait"],
-  water:["impede","water-armour","launch","water-move","jet","quicken","water-entangle","elemental-vortex","healing","relief"],
-  earth:["earth-armour","impede","deadly-elements","elemental-maneuver","barrier","havoc","tremor","earth-move","seismic-sense","earth-entangle"]
-};
-const roleTechnique = {anchor:"deadly-elements",shooter:"burst",runner:"launch",controller:"impede"};
-const teamEdgeChoices = {
-  fire:["forceful-elements","leg-work","elemental-onslaught","hampering-stance","unleash-elements","close-combat-specialist"],
-  water:["fluid-stance","leg-work","shadow-training","close-combat-specialist","extra-effort"],
-  earth:["mountain-stance","turtle-shell","leg-work","hampering-stance","close-combat-specialist","extra-effort"]
-};
-const roleEdges = {
-  anchor:["martial-artist","iron-jaw","block","counterattack","combat-reflexes","deadly-assault","nerves-of-steel"],
-  shooter:["alertness","calculating","marksman","dodge","combat-reflexes","deadly-hurl","bending-mastery"],
-  runner:["fleet-footed","free-runner","acrobat","extraction","dancing-stance","quick","improved-extraction"],
-  controller:["alertness","reliable","bolster","careful-bending","level-headed","efficient-bending","bending-mastery"]
-};
 const stanceFlag = flag => ({op:"flag",source:"actor",flag:`avatar-${flag}`});
 const itemFlag = flag => ({op:"flag",source:"item",flag});
 const targetFlag = flag => ({op:"flag",source:"target",flag});
@@ -71,6 +54,8 @@ const signatures = {
     [],[["global:trait",1,condition(itemFlag("offensive-technique"),stanceFlag("balanced"))]]],
   mark:[{targetStatus:"vulnerable",instruction:"Target a Vulnerable foe. Add +2 damage to your next Hurl against them if it hits."},
     [],[["outgoing-damage",2,condition(itemFlag("elemental-hurl"),targetFlag("vulnerable"))]]],
+  hurl:[{instruction:"Add +1 to one Hurl attack roll."},
+    [],[["global:attack",1,condition(itemFlag("elemental-hurl"))]]],
   opening:[{stance:"balanced",instruction:"In Balanced Stance, add +1 to your opening Hurl attack roll."},
     [],[["global:attack",1,condition(itemFlag("elemental-hurl"),stanceFlag("balanced"))]]],
   takedown:[{targetStatus:"distracted",instruction:"Target a Distracted foe you forced out of position. Add +2 to one offensive Technique roll against them."},
@@ -100,31 +85,9 @@ const edgeMinimums = {
   metalbending:{skills:{Bending:10}},glassbending:{skills:{Bending:10}},
   lightningbending:{skills:{Bending:12}}
 };
+const initiativeEdges = new Set(["quick","level-headed"]);
 const nativeSeasoned = new Set(["block","combat-acrobat","combat-reflexes","counterattack","dodge","improved-dodge","improved-extraction",
   "hold-the-line","improvisational-fighter","inspire","level-headed","marksman","rapid-fire","tactician"]);
-
-// Adjustments from the Better Setting benchmark, keeping the league's wound and Wild Card rules fixed.
-const leagueAdjustments = {
-  "Tao Ren":{skills:{Shooting:6}}, "Kezan":{skills:{Shooting:8}},
-  "Hamu":{powers:["elemental-maneuver","jet","impede"]},
-  "Vakka of the South":{powers:["water-armour","relief","launch","advanced-elemental-manipulation"]},
-  "Sialiq":{powers:["elemental-maneuver","quicken","impede","water-entangle"]},
-  "Zerika Ito":{powers:["launch","elemental-barrage","analyse-foe","deadly-elements"]},
-  "Yun-Seo Min":{edges:["close-combat-specialist","brave"]},
-  "Aseno Hase":{skills:{Shooting:8}}, "Aputik":{skills:{Shooting:6,Eloquence:8},powers:["impede","relief","water-armour"]},
-  "Ikkat":{skills:{Shooting:8}}, "Yori":{skills:{Shooting:6}},
-  "Tullik":{skills:{Shooting:10},armor:2,edges:["close-combat-specialist","reliable","efficient-bending"]}, "Wen Qing":{skills:{Shooting:8}}, "Akemi Tada":{armor:2},
-  "Nuvak of the North":{skills:{Shooting:10},powers:["water-move","water-entangle","impede","launch"]}, "Xiulan":{skills:{Shooting:10},armor:1},
-  "Azuna Hayase":{skills:{Shooting:10,Athletics:12},extraEdges:["quick"]}, "Saaniq":{skills:{Shooting:10},extraEdges:["deadly-hurl"]},
-  "Arnaq":{skills:{Shooting:10},armor:2,powers:["elemental-maneuver","water-entangle","impede","water-armour"]}, "Meiko":{skills:{Shooting:12},extraEdges:["deadly-hurl"]},
-  "Zairen Inoue":{armor:1,powers:["burst","blast","fan-the-flames","analyse-foe"]},
-  "Jian Zhen":{parry:0,skills:{Shooting:10}}, "Luak":{skills:{Shooting:10},armor:2}, "Ming Lan":{skills:{Shooting:10}},
-  "Raezan Kaji":{skills:{Shooting:12},powers:["launch","blind","deadly-elements","jet","analyse-foe"]},
-  "Baijin":{skills:{Fighting:10},powers:["deadly-elements","havoc","tremor","earth-armour"]},
-  "Sazana Mori":{powers:["launch","deadly-elements","jet","quicken"]},
-  "Oren Tsai":{powers:["burst","elemental-maneuver","barrier","tremor"]},
-  "Goro Zheng":{powers:["deadly-elements","elemental-maneuver","barrier","shield"]}
-};
 
 export function buildProBenders(packs, stable, uuid) {
   const documents = [];
@@ -161,8 +124,12 @@ export function buildProBenders(packs, stable, uuid) {
     const draft = makePreset(preset,rank,focus,"none",wildcard);
     const primary = data.primary ?? Math.min(12,6+2*level+2*Number(wildcard));
     const secondary = Math.max(4,primary-2);
-    const skills = {Fighting:secondary,Shooting:secondary,Bending:secondary,Athletics:secondary,
-      Notice:draft.skills.Notice.sides,...Object.fromEntries(primarySkills.map(skill=>[skill,primary])),...data.skills};
+    const skills = match
+      ? {Fighting:role==="anchor"?primary:secondary,
+        Shooting:role==="shooter"?primary:Math.max(8,secondary),
+        Bending:primary,Athletics:role==="runner"?primary:secondary,...data.skills}
+      : {Fighting:secondary,Shooting:secondary,Bending:secondary,Athletics:secondary,
+        Notice:draft.skills.Notice.sides,...Object.fromEntries(primarySkills.map(skill=>[skill,primary])),...data.skills};
     skills.Bending = Math.max(skills.Bending, 8 + 2 * level);
     draft.attributes.vigor = die(data.vigor ?? Math.min(10,(role==="anchor"?8:6)+2*level));
     draft.attributes.strength = die(data.strength ?? Math.min(10,(role==="anchor"?8:6)+2*Number(level===2)));
@@ -183,7 +150,9 @@ export function buildProBenders(packs, stable, uuid) {
     if (data.powers.includes("healing")) skills.Healing ??= 6;
     const skillForSignature = signature && signatures[signature[1]][0].skill;
     if (skillForSignature) skills[skillForSignature] ??= secondary;
-    // Keep Pace and initiative bonuses on their own items so the GM can switch them off.
+    // League initiative is editable directly in the native SWADE Tweaks panel.
+    if (match) draft.initiative = {...draft.initiative,hasQuick:edgeKeys.includes("quick"),
+      hasLevelHeaded:edgeKeys.includes("level-headed"),hasHesitant:data.hindrance[0]==="hesitant"};
     draft.ground = 6;
     const training = owned("backgrounds",`${element}bending`);
     const choices = [...new Set(data.powers)].filter(key=>!["knacks","basic-elemental-manipulation"].includes(key));
@@ -214,7 +183,7 @@ export function buildProBenders(packs, stable, uuid) {
       const [name,description,change] = coreEdges[key];
       if (level<(key==="improved-block"?2:Number(nativeSeasoned.has(key)))) throw new Error(`Rank too low for ${name}`);
       const img = "icons/svg/upgrade.svg";
-      const changes = change ? [nativeChange(change.path,change.value,change.type)] : [];
+      const changes = change && !(match && initiativeEdges.has(key)) ? [nativeChange(change.path,change.value,change.type)] : [];
       const rules = [];
       if (key==="combat-reflexes") changes.push(nativeChange("system.attributes.vigor.unStunBonus",2));
       if (["block","improved-block"].includes(key)) changes.push(nativeChange("system.stats.globalMods.gangUpDefend",1));
@@ -234,13 +203,13 @@ export function buildProBenders(packs, stable, uuid) {
     const [hindranceKey,flaw] = data.hindrance;
     const {name:flawName,major,change:flawChange}=hindrances[hindranceKey];
     const flawIcon = "icons/svg/hazard.svg";
-    const flawEffects = flawChange?[nativeEffect(hindranceKey,flawName,flawIcon,[nativeChange(flawChange.path,flawChange.value,flawChange.type)],flaw)]:[];
+    const flawEffects = flawChange && !(match && hindranceKey==="hesitant")?[nativeEffect(hindranceKey,flawName,flawIcon,[nativeChange(flawChange.path,flawChange.value,flawChange.type)],flaw)]:[];
     const flawItem = {_id:id("hindrance"),name:flawName,type:"hindrance",img:flawIcon,effects:flawEffects,
       system:{swid:slug(flawName),major,severity:major?"major":"minor",description:text(flaw)}};
     const items = [training,...Object.entries(skills).map(([name,sides])=>{
       const key = slug(name);
       const source = packs["bending-kit"].some(doc=>flag(doc,"key")===key) ? owned("bending-kit",key) : {
-        _id:id(key),name,type:"skill",img:"icons/svg/book.svg",system:{swid:key,attribute:"smarts"}
+        _id:id(key),name,type:"skill",img:"icons/svg/book.svg",system:{swid:key,attribute:match && name==="Intimidation"?"spirit":"smarts"}
       };
       // Healing is both a skill and a Technique. They must survive packing as separate documents.
       if (powers.some(power=>power._id===source._id)) source._id = id(`skill/${key}`);
@@ -293,12 +262,14 @@ export function buildProBenders(packs, stable, uuid) {
       const [name,key] = signature;
       const [{instruction,...options},changes,rules] = signatures[key];
       const period = match?"bout":"scene";
-      const explanation = instruction;
+      const explanation = match && key==="takedown"
+        ? "Target a Distracted foe. Add +2 to one offensive Technique roll against them."
+        : instruction;
       const end = options.skill ? "" : " Choose End effect after use.";
       const description = text(explanation)+text(`Once per ${period}.${end} Reset before the next ${period}.`);
       const {system,conditions} = effectChanges(changes,rules.map(([selector,value,predicate])=>({selector,value,predicate,type:"add"})));
       const img = `icons/svg/${({slip:"wingfoot","feint-shot":"target",brace:"shield",support:"sound",close:"combat",cover:"shield",
-        recovery:"regen","long-shot":"target",counter:"thrust",cast:"aura",mark:"eye",opening:"target",takedown:"falling",
+        recovery:"regen","long-shot":"target",counter:"thrust",cast:"aura",mark:"eye",hurl:"target",opening:"target",takedown:"falling",
         footwork:"wingfoot",switch:"direction",champion:"target"})[key]}.svg`;
       const macros = Object.fromEntries([["Use","Use"],["Finish","End effect"],["Reset","Reset use"]].map(([key,label])=>
         [`signature${key}`,{name:label,type:"macro",macroActor:"self",uuid:uuid("macros",`signature-${key.toLowerCase()}`,"Macro")}]));
@@ -315,34 +286,17 @@ export function buildProBenders(packs, stable, uuid) {
     const division = Math.floor(i/4);
     const tier = tiers[division];
     const teamFolder = folder(team,tier.color,brackets[division],(i%4+1)*100000);
-    for (const [slot,[name,element,role,skill,appearance,tactics,flaw,flawText,signature,signatureType]] of members.entries()) {
+    for (const [slot,[name,element,role,appearance,hindrance,kit]] of members.entries()) {
       const captain = slot===0;
-      const champion = signatureType==="champion";
+      const champion = kit.signature?.[1]==="champion";
       const tierSlot = Number(!captain);
       const wildcard = tier.wildcards[tierSlot];
       const advances = champion?11:tier.advances;
-      const rank = rankFor(advances);
-      const level = levelOf(rank);
-      const variety = i*3+slot;
-      const rotate = list=>[...list.slice(variety%list.length),...list.slice(0,variety%list.length)];
-      const powers = [...new Set([roleTechnique[role],...rotate(teamTechniqueChoices[element])])]
-        .filter(key=>levelOf(find("techniques",key).system.rank)<=level).slice(0,3+Number(division>=2)+Number(champion));
-      const eligible = key=>Object.hasOwn(coreEdges,key) ? level>=Number(nativeSeasoned.has(key))
-        : level>=Number(find("edges",key).system.requirements.find(req=>req.type==="rank")?.value ?? 0);
-      const base = teamEdgeChoices[element][variety%teamEdgeChoices[element].length];
-      const edges = [base,...rotate(roleEdges[role]).filter(eligible).slice(0,1+Number(division>=1)+Number(division>=3))];
-      if (division>=2 && (role==="shooter"||role==="anchor")) edges.push(role==="shooter"?"deadly-hurl":"deadly-assault");
-      if (champion) edges.push("deadly-hurl","combat-reflexes","iron-jaw","bending-mastery");
-      const primary = champion?12:Math.min(12,8+2*division-2*Number(division===0 && !captain && i%2===0));
-      const skills = {[skill]:Math.min(12,6+2*level+2*Number(captain&&skill!=="Shooting"))};
-      if (division>=2) skills.Shooting = champion ? 12 : role==="shooter"?primary:Math.max(8,primary-2);
-      const {skills:skillAdjustments,extraEdges=[],...adjustments} = leagueAdjustments[name] ?? {};
-      Object.assign(skills,skillAdjustments);
-      edges.push(...extraEdges);
-      addNpc({name,key:`team/${slug(team)}/${element}`,documentId:teamActorIds[i][slot],element,role,advances,wildcard,wounds:tier.wounds[tierSlot],
-        captain,champion,armor:division>=2&&captain?2:1,parry:champion?1:0,primary,skills,edges,powers,
-        team,tier:tier.name,title:`${team} · ${captain?"Captain":roles[role].label}`,appearance,tactics,hindrance:[flaw,flawText],
-        signature:signature?[signature,signatureType]:undefined,match:true,...adjustments},teamFolder,slot,variety);
+      const primary = division===0?8:division===1?10:12;
+      const armor = champion?3:division>=2&&captain?2:1;
+      addNpc({...kit,name,key:["team",slug(team),element].join("/"),documentId:teamActorIds[i][slot],element,role,
+        advances,wildcard,wounds:tier.wounds[tierSlot],captain,champion,armor:kit.armor??armor,primary,team,tier:tier.name,
+        appearance,hindrance,match:true},teamFolder,slot,i*3+slot);
     }
   }
   for (const [i,data] of solo.entries()) addNpc({...data,roster:"solo",armor:data.role==="anchor"?1:0},soloFolder,i,i);

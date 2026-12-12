@@ -1,6 +1,6 @@
 # Pro-Benders & Republic City — GM balance reference
 
-The December 10 Better Setting benchmark calculated these ratings from the 106 prepared NPC sheets in Foundry V14. The two mecha use the vehicle rules and have no NPC CR. Each bender started fresh in Balanced Stance, with No Power Points, Unarmored Hero enabled and Wound Cap off. A Wild Card has two personal Bennies here. Extras have none.
+The December 12 Better Setting benchmark calculated these ratings from the 106 prepared NPC sheets in Foundry V14. The two mecha use the vehicle rules and have no NPC CR. Each bender started fresh in Balanced Stance, with No Power Points, Unarmored Hero enabled and Wound Cap off. A Wild Card has two personal Bennies here. Extras have none.
 
 ## League teams
 
@@ -8,26 +8,53 @@ Team strength is the sum of the three members’ unrounded strengths in Novice-e
 
 | Division | Team | Captain | Strength | Win range |
 |---|---|---|---:|---:|
-| Low | Canal Eels | Nanuq | 0.95 | 46–50% |
-| Low | Cinder Moths | Aseno Hase | 0.98 | 44–50% |
-| Low | Harbor Kites | Aputik | 1.08 | 48–56% |
-| Low | Tin Badgermoles | Ren Qiao | 1.05 | 52–56% |
-| Mid | Brass Beetles | Baijin | 2.14 | 41–48% |
-| Mid | Kiln Hounds | Sazana Mori | 2.25 | 47–56% |
-| Mid | Lotus Otters | Tullik | 2.13 | 48–52% |
-| Mid | Stonegull Flyers | Dai Lin | 2.36 | 52–59% |
-| High | Basalt Jackals | Oren Tsai | 4.03 | 52–60% |
-| High | Jade Ferrymen | Kuan Peng | 3.82 | 48–55% |
-| High | Moonpool Rays | Nuvak of the North | 3.60 | 45–58% |
-| High | Saffron Mantises | Azuna Hayase | 3.58 | 40–45% |
-| Pro | Crimson Herons | Rin Arai | 4.94 | 46–53% |
-| Pro | Iron Terrapins | Goro Zheng | 4.94 | 54–58% |
-| Pro | Lantern Wolves | Zairen Inoue | 5.07 | 44–58% |
-| Pro | Pearl Breakers | Arnaq | 4.67 | 42–47% |
-| Super Pro | Celadon Dragons | Ming Lan | 6.05 | 47–55% |
-| Super Pro | Obsidian Cranes | Jian Zhen | 6.90 | 50–61% |
-| Super Pro | Solar Komodos | Raezan Kaji | 6.75 | 39–53% |
-| Super Pro | Whitecap Leviathans | Issaluk | 6.48 | 42–50% |
+| Low | Canal Eels | Nanuq | 1.12 | 48–49% |
+| Low | Cinder Moths | Aseno Hase | 1.12 | 52–53% |
+| Low | Harbor Kites | Aputik | 1.15 | 47–51% |
+| Low | Tin Badgermoles | Ren Qiao | 1.09 | 47–51% |
+| Mid | Brass Beetles | Baijin | 2.16 | 49–53% |
+| Mid | Kiln Hounds | Sazana Mori | 2.18 | 47–51% |
+| Mid | Lotus Otters | Tullik | 2.24 | 51–52% |
+| Mid | Stonegull Flyers | Dai Lin | 2.21 | 49–49% |
+| High | Basalt Jackals | Oren Tsai | 4.25 | 52–58% |
+| High | Jade Ferrymen | Kuan Peng | 3.84 | 46–57% |
+| High | Moonpool Rays | Nuvak of the North | 3.47 | 39–43% |
+| High | Saffron Mantises | Azuna Hayase | 4.03 | 48–61% |
+| Pro | Crimson Herons | Rin Arai | 5.56 | 54–59% |
+| Pro | Iron Terrapins | Goro Zheng | 5.26 | 46–57% |
+| Pro | Lantern Wolves | Zairen Inoue | 5.13 | 41–44% |
+| Pro | Pearl Breakers | Arnaq | 5.29 | 45–56% |
+| Super Pro | Celadon Dragons | Ming Lan | 6.71 | 39–44% |
+| Super Pro | Obsidian Cranes | Jian Zhen | 7.08 | 52–61% |
+| Super Pro | Solar Komodos | Raezan Kaji | 6.56 | 48–60% |
+| Super Pro | Whitecap Leviathans | Issaluk | 6.64 | 41–56% |
+
+## Arena playbook
+
+Run each play in initiative order. If the finisher acts before the setup, use Hold when appropriate or take the fallback shot. Carry a condition forward only as long as its effect is active. Hurl from a legal zone and use Assault only in exchanges where the referee allows contact. Check the table’s movement and ring-out rules after a push. The supplied Avatar rules describe the Techniques and Stances. The referee decides legal trappings, scoring, boundaries, and fouls.
+
+| Tier | Team | Setup → follow-up | If the setup fails |
+|---|---|---|---|
+| Low | Canal Eels | Nanuq exposes a rival. Kezan throws at them. Tao Ren holds the middle. | Throw at the nearest rival while Tao holds. |
+| Low | Cinder Moths | Yuka Supports Bao. Bao Distracts a rival. Aseno uses Porchlight Feint on that rival. | Yuka uses Maneuver to give Aseno a Vulnerable target. |
+| Low | Tin Badgermoles | Ren holds the middle. Yori pushes a rival with Forceful Elements. Ikkat hits the displaced rival. | Ikkat shoots whoever tries to get around Ren. |
+| Low | Harbor Kites | Aputik boosts Kazumi’s Shooting. Yun-Seo exposes her target. Kazumi throws. | Aputik joins Kazumi’s volley while Yun-Seo Defends. |
+| Mid | Kiln Hounds | Sazana pushes on the outside. Hamu exposes that rival. Jianhua covers the inside and follows up. | Jianhua exposes the rival if Hamu has yet to act. Sazana can use Kiln Rush if they close. |
+| Mid | Brass Beetles | Baijin draws shots. Amka exposes the nearest threat. Azan takes a stationary Marksman shot. | Azan stays at range and Analyses the new lead. |
+| Mid | Lotus Otters | Tullik Supports and clears conditions with Bolster. Wen trades near the middle. Akemi shoots the rival engaging Wen. | Akemi switches to anyone pressing Tullik. |
+| Mid | Stonegull Flyers | Ivalu exposes a rival. Dai takes Gull’s Dive. Shinra covers the space in front of Dai. | Ivalu rotates to cover Dai if rivals close first. |
+| High | Jade Ferrymen | Kuan braces in the middle. Sialuk exposes the flanker. Enzo hits from a stationary position. | Sialuk boosts Enzo at Touch Range so he can take a longer shot. |
+| High | Saffron Mantises | Ke redirects a melee attacker into Azuna’s reach. Azuna threatens the counter if the attacker then misses her. | Ke exposes a ranged rival for Saaniq. Azuna uses Forceful Elements when opponents stay wide. |
+| High | Moonpool Rays | Nuvak uses Moonpool Sweep to expose a rival within both throwers’ reach. Xiulan and Zerika focus their Hurls. | Nuvak boosts Xiulan if they spread out. Zerika covers any lane the rivals leave open. |
+| High | Basalt Jackals | Narik exposes a rival. Oren uses Jackal’s Mark. Miri follows with Forceful Elements from another angle. | Oren Analyses the lead and calls Miri onto that rival. |
+| Pro | Lantern Wolves | Ikana exposes the lead or boosts Zairen’s Shooting. Zairen focuses repeated Hurls with Elemental Onslaught. | Han redirects an adjacent melee attacker or exposes a new target if Ikana is pinned. |
+| Pro | Pearl Breakers | Shu Distracts the lead. Arnaq uses Breakwater Turn to make them Vulnerable. Meiko hits from the side and pushes. | If the rival gets clear, keep the team together and switch to Shu’s nearest target. |
+| Pro | Iron Terrapins | Goro braces and redirects melee pressure. Sialiq exposes the lead. Kiraza Analyses and fires through the cleared lane. | If Goro is exposed, Sialiq Supports him with Bolster. Kiraza uses Marksman against a team that stays wide. |
+| Pro | Crimson Herons | Rin changes angles and pushes. Ituq hits the displaced rival. Kai-An uses Maneuver to protect or reclaim Rin’s lane. | Ituq Analyses the rival cutting Rin off. Kai-An sets up a new shot. |
+| Super Pro | Obsidian Cranes | Vakka exposes the target or boosts Jian. Jian uses Crane’s Landing. Tazuko uses Forceful Elements to push the same rival off their last safe line. | Tazuko can expose a target herself. Jian can fight at close range while Vakka calls the next target. |
+| Super Pro | Solar Komodos | Ukuq exposes a rival near the edge. Raezan pushes from Offensive Stance. Deng controls the other lane and redirects eligible melee attackers. | Ukuq boosts Raezan at Touch Range and switches lanes with Deng. Raezan can use Sunline Press if a rival closes. |
+| Super Pro | Whitecap Leviathans | Issaluk draws the first volley. Yoona exposes the rival following up. Venzu takes a prepared Marksman shot. | Issaluk can expose a replacement target or boost Venzu against a distant rival. Yoona can redirect the close attacker. |
+| Super Pro | Celadon Dragons | Ming exposes a rival. Rei pushes and steps to keep the angle. Luak takes a stationary Hurl. | Ming uses Dragon Turn to change lanes. Luak covers the new target or boosts Rei at Touch Range. |
 
 ## Individual ratings
 
@@ -39,86 +66,86 @@ The attack column gives a main-hand fallback against a fresh reference PC at the
 
 | NPC | Team | Advances | Bending | CR | Wounds | Parry | Toughness | Attack | Hit | Wound | Wound at −2 | Incoming | Opening tactic |
 |---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|
-| Nanuq | Canal Eels | 0 | d8 | -1 | 1 | 6 | 6 (1) | Hurl | 50% | 20% | 8% | 32% | Slow the outside lane with Impede, then back up. |
-| Kezan | Canal Eels | 0 | d8 | -2 | 0 | 4 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Throw from the opposite lane to draw attention. |
-| Tao Ren | Canal Eels | 0 | d8 | -2 | 0 | 5 | 7 (1) | Assault | 33% | 17% | 8% | 27% | Hold the center while Nanuq backs up. |
-| Aseno Hase | Cinder Moths | 0 | d8 | -1 | 1 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Use Performance to Test a pursuer. |
-| Bao | Cinder Moths | 0 | d8 | -2 | 0 | 6 | 6 (1) | Hurl | 50% | 20% | 8% | 32% | Stay wide until Yuka pushes someone your way. |
-| Yuka of the North | Cinder Moths | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 50% | 20% | 8% | 32% | Cast Impede beside Bao to funnel pursuers into his lane. |
-| Aputik | Harbor Kites | 0 | d8 | -1 | 1 | 5 | 6 (1) | Hurl | 50% | 20% | 8% | 32% | Use Impede to leave one safe lane for both teammates. |
-| Kazumi | Harbor Kites | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Throw from behind the teammate who crosses first. |
-| Yun-Seo Min | Harbor Kites | 0 | d8 | -1 | 0 | 6 | 7 (1) | Assault | 50% | 24% | 13% | 27% | Use Armour in Earth on the first teammate across. |
-| Ren Qiao | Tin Badgermoles | 0 | d8 | -1 | 1 | 6 | 7 (1) | Assault | 50% | 24% | 13% | 27% | Hold the center and let the other team come to you. |
-| Ikkat | Tin Badgermoles | 0 | d8 | -2 | 0 | 4 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Wait for an opponent to cross the center line. |
-| Yori | Tin Badgermoles | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 50% | 20% | 8% | 32% | Wait until Ren has drawn attention. |
+| Nanuq | Canal Eels | 0 | d8 | -1 | 1 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Use Elemental Maneuver to make the nearest rival Vulnerable. |
+| Kezan | Canal Eels | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Keep the target Nanuq calls inside Short Range. |
+| Tao Ren | Canal Eels | 0 | d8 | -1 | 0 | 6 | 7 (1) | Assault | 50% | 24% | 13% | 27% | Hold the middle in Defensive Stance if both lanes are under fire. |
+| Aseno Hase | Cinder Moths | 0 | d8 | -1 | 1 | 5 | 6 (1) | Hurl | 70% | 32% | 19% | 32% | Target the rival Bao Distracts. Use Porchlight Feint and Hurl. |
+| Bao | Cinder Moths | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Use Intimidation to make the opposing lead Distracted. |
+| Yuka of the North | Cinder Moths | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Support Bao’s Intimidation Test with Intimidation while the teams are at range. |
+| Aputik | Harbor Kites | 0 | d8 | -1 | 1 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Use Intrusive Boost on Kazumi’s Shooting from Touch Range. |
+| Kazumi | Harbor Kites | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Shoot from Short Range once Aputik boosts your Shooting. |
+| Yun-Seo Min | Harbor Kites | 0 | d8 | -1 | 0 | 6 | 7 (1) | Assault | 50% | 24% | 13% | 27% | Start Defensive and Defend if the other team focuses you. |
+| Ren Qiao | Tin Badgermoles | 0 | d8 | -1 | 1 | 6 | 7 (1) | Assault | 50% | 24% | 13% | 27% | Hold the middle in Defensive Stance and use Badgermole Brace while stationary. |
+| Ikkat | Tin Badgermoles | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Keep a clear sight line past Ren. |
+| Yori | Tin Badgermoles | 0 | d8 | -2 | 0 | 5 | 6 (1) | Hurl | 63% | 24% | 15% | 32% | Start in Offensive Stance and Hurl at a rival near the edge. |
 
 ### Mid
 
 | NPC | Team | Advances | Bending | CR | Wounds | Parry | Toughness | Attack | Hit | Wound | Wound at −2 | Incoming | Opening tactic |
 |---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|
-| Baijin | Brass Beetles | 4 | d10 | 0 | 2 | 8 | 8 (1) | Assault | 50% | 19% | 12% | 28% | Put Armour in Earth on the teammate taking the most hits. |
-| Amka of Whale Harbor | Brass Beetles | 4 | d10 | -1 | 0 | 7 | 7 (1) | Hurl | 63% | 20% | 13% | 34% | Circle behind anyone pressing Baijin. |
-| Azan Kaji | Brass Beetles | 4 | d10 | 0 | 0 | 6 | 7 (1) | Hurl | 70% | 27% | 16% | 21% | Stay out wide while Baijin draws the rush. |
-| Sazana Mori | Kiln Hounds | 4 | d10 | 0 | 2 | 7 | 7 (1) | Hurl | 63% | 20% | 13% | 34% | Use Quicken to take the outside lane first. |
-| Hamu | Kiln Hounds | 4 | d10 | -1 | 0 | 6 | 7 (1) | Hurl | 63% | 20% | 13% | 34% | Cut off anyone retreating from Sazana. |
-| Jianhua Xu | Kiln Hounds | 4 | d10 | -1 | 0 | 7 | 8 (1) | Assault | 50% | 19% | 12% | 28% | Stay in the middle until the defense shifts. |
-| Tullik | Lotus Otters | 4 | d10 | 0 | 2 | 6 | 8 (2) | Hurl | 70% | 27% | 16% | 28% | Slow the pace and call one play at a time. |
-| Akemi Tada | Lotus Otters | 4 | d10 | -1 | 0 | 6 | 8 (2) | Hurl | 70% | 27% | 16% | 28% | Throw when Tullik calls the play. |
-| Wen Qing | Lotus Otters | 4 | d10 | -1 | 0 | 7 | 7 (1) | Hurl | 63% | 20% | 13% | 34% | Stay outside the center lane. |
-| Dai Lin | Stonegull Flyers | 4 | d10 | 0 | 2 | 6 | 7 (1) | Hurl | 70% | 27% | 16% | 34% | Keep opponents at long range. |
-| Ivalu | Stonegull Flyers | 4 | d10 | -1 | 0 | 7 | 7 (1) | Hurl | 63% | 20% | 13% | 34% | Back away to draw a pursuer. |
-| Shinra | Stonegull Flyers | 4 | d10 | 0 | 0 | 8 | 8 (1) | Assault | 50% | 19% | 12% | 28% | Hold the middle while Dai keeps his distance. |
+| Baijin | Brass Beetles | 4 | d10 | 0 | 2 | 8 | 8 (1) | Assault | 50% | 19% | 12% | 28% | Start Defensive and take the lane opposite their strongest thrower. |
+| Amka of Whale Harbor | Brass Beetles | 4 | d10 | -1 | 0 | 6 | 7 (1) | Hurl | 63% | 20% | 13% | 34% | Use Maneuver to make Baijin’s nearest rival Vulnerable for Azan. |
+| Azan Kaji | Brass Beetles | 4 | d10 | 0 | 0 | 6 | 7 (1) | Hurl | 70% | 37% | 23% | 34% | Hold still in Balanced Stance for one Marksman Hurl at Amka’s target. |
+| Sazana Mori | Kiln Hounds | 4 | d10 | 0 | 2 | 6 | 7 (1) | Hurl | 63% | 28% | 18% | 34% | Take the outside lane in Offensive Stance. Hurl and use Forceful Elements to push a rival back. |
+| Hamu | Kiln Hounds | 4 | d10 | -1 | 0 | 6 | 7 (1) | Hurl | 63% | 28% | 18% | 34% | Use Maneuver on the rival Sazana pushed. Choose Vulnerable if Jianhua can follow. |
+| Jianhua Xu | Kiln Hounds | 4 | d10 | -1 | 0 | 8 | 8 (1) | Assault | 50% | 19% | 12% | 28% | Hold the inner lane on Sazana’s side. Keep the rival she pushed in Hurl range. |
+| Tullik | Lotus Otters | 4 | d10 | 0 | 2 | 6 | 7 (1) | Hurl | 63% | 20% | 13% | 34% | Support Wen’s Fighting. Use Bolster if he’s Distracted or Vulnerable. |
+| Akemi Tada | Lotus Otters | 4 | d10 | 0 | 0 | 6 | 7 (1) | Hurl | 70% | 37% | 23% | 34% | Hurl at the rival trying to trade shots with Wen. |
+| Wen Qing | Lotus Otters | 4 | d10 | -1 | 0 | 8 | 8 (1) | Assault | 50% | 19% | 12% | 28% | Stay within Hurl range of Akemi. Use Assault when a rival enters reach. |
+| Dai Lin | Stonegull Flyers | 4 | d10 | 1 | 2 | 6 | 7 (1) | Hurl | 70% | 37% | 23% | 34% | Hold still in Balanced Stance until Ivalu exposes a rival. |
+| Ivalu | Stonegull Flyers | 4 | d10 | -1 | 0 | 6 | 7 (1) | Hurl | 63% | 20% | 13% | 34% | Start in the lane next to Dai, then make his target Vulnerable. |
+| Shinra | Stonegull Flyers | 4 | d10 | -1 | 0 | 8 | 8 (1) | Assault | 50% | 19% | 12% | 28% | Stay between Dai and the closest rival. |
 
 ### High
 
 | NPC | Team | Advances | Bending | CR | Wounds | Parry | Toughness | Attack | Hit | Wound | Wound at −2 | Incoming | Opening tactic |
 |---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|
-| Oren Tsai | Basalt Jackals | 8 | d12 | 5 | 2 | 7 | 9 (2) | Hurl | 75% | 37% | 27% | 34% | Use Elemental Maneuver to make one rival Vulnerable. |
-| Miri Nakano | Basalt Jackals | 8 | d12 | 2 | 1 | 8 | 8 (1) | Hurl | 70% | 23% | 13% | 40% | Start on a different target from Oren. |
-| Narik | Basalt Jackals | 8 | d12 | 2 | 1 | 8 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Hold the center while the others pick a target. |
-| Kuan Peng | Jade Ferrymen | 8 | d12 | 5 | 2 | 8 | 9 (2) | Assault | 50% | 25% | 16% | 34% | Hold the lane people use to get away. |
-| Enzo Mori | Jade Ferrymen | 8 | d12 | 3 | 1 | 7 | 8 (1) | Hurl | 75% | 37% | 27% | 40% | Throw from the opposite side of Sialuk. |
-| Sialuk | Jade Ferrymen | 8 | d12 | 0 | 1 | 7 | 8 (1) | Hurl | 70% | 23% | 13% | 40% | Use Impede to close the lane beside Kuan. |
-| Nuvak of the North | Moonpool Rays | 8 | d12 | ½ | 2 | 7 | 9 (2) | Hurl | 70% | 23% | 13% | 34% | Use Move to pull an opponent across the lane. |
-| Xiulan | Moonpool Rays | 8 | d12 | 4 | 1 | 7 | 8 (1) | Hurl | 70% | 32% | 19% | 24% | Watch the center and wait for someone to stop there. |
-| Zerika Ito | Moonpool Rays | 8 | d12 | 0 | 1 | 8 | 8 (1) | Hurl | 70% | 23% | 13% | 40% | Cross lanes with Nuvak on the signal. |
-| Azuna Hayase | Saffron Mantises | 8 | d12 | 1 | 2 | 8 | 9 (2) | Hurl | 70% | 23% | 13% | 34% | Wait for an opponent to miss in melee. |
-| Ke Duan | Saffron Mantises | 8 | d12 | 2 | 1 | 8 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Use Entangle to hold one foe in the center. |
-| Saaniq | Saffron Mantises | 8 | d12 | 2 | 1 | 8 | 8 (1) | Hurl | 70% | 32% | 19% | 40% | Keep the far lane in range of Water Hurl. |
+| Oren Tsai | Basalt Jackals | 8 | d12 | 6 | 2 | 7 | 9 (2) | Hurl | 75% | 37% | 27% | 34% | If Narik exposes a rival, use Jackal’s Mark and Hurl. |
+| Miri Nakano | Basalt Jackals | 8 | d12 | 1 | 1 | 7 | 8 (1) | Hurl | 70% | 32% | 19% | 40% | Hurl in Offensive Stance from the opposite lane to Oren. |
+| Narik | Basalt Jackals | 8 | d12 | 2 | 1 | 9 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Use Maneuver to make Oren’s target Vulnerable. |
+| Kuan Peng | Jade Ferrymen | 8 | d12 | 4 | 2 | 9 | 9 (2) | Assault | 50% | 25% | 16% | 34% | Hold the center in Defensive Stance. Use Ferry Post when they focus you. |
+| Enzo Mori | Jade Ferrymen | 8 | d12 | 3 | 1 | 7 | 8 (1) | Hurl | 75% | 37% | 27% | 40% | Use Analyse Foe on their lead. Hold still for a single Marksman Hurl if Sialuk opens the shot. |
+| Sialuk | Jade Ferrymen | 8 | d12 | ½ | 1 | 7 | 8 (1) | Hurl | 70% | 23% | 13% | 24% | Make the rival on Kuan’s flank Vulnerable for Enzo. |
+| Nuvak of the North | Moonpool Rays | 8 | d12 | ½ | 2 | 7 | 9 (2) | Hurl | 70% | 23% | 13% | 34% | Use Moonpool Sweep with Maneuver to expose the rival both shooters can reach. |
+| Xiulan | Moonpool Rays | 8 | d12 | 4 | 1 | 7 | 8 (1) | Hurl | 75% | 37% | 27% | 40% | Stay put for one aimed Earth Hurl on Nuvak’s target. |
+| Zerika Ito | Moonpool Rays | 8 | d12 | 0 | 1 | 7 | 8 (1) | Hurl | 70% | 23% | 13% | 40% | Start one lane away from Xiulan. Hurl at the rival she hits. |
+| Azuna Hayase | Saffron Mantises | 8 | d12 | 0 | 2 | 7 | 9 (2) | Hurl | 70% | 23% | 13% | 34% | Start Balanced if their lead is pressing. If they miss in melee, use Mantis Counter with Assault. |
+| Ke Duan | Saffron Mantises | 8 | d12 | 2 | 1 | 9 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Take the middle. In Defensive Stance, use Redirect Energy to move an adjacent melee attacker into Azuna’s reach. |
+| Saaniq | Saffron Mantises | 8 | d12 | 6 | 1 | 7 | 8 (1) | Hurl | 75% | 37% | 27% | 24% | Hurl at the rival Ke exposes if the other side won’t close. |
 
 ### Pro
 
 | NPC | Team | Advances | Bending | CR | Wounds | Parry | Toughness | Attack | Hit | Wound | Wound at −2 | Incoming | Opening tactic |
 |---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|
-| Rin Arai | Crimson Herons | 9 | d12 | 6 | 3 WC | 8 | 9 (2) | Hurl | 85% | 29% | 17% | 34% | Change lanes early with Heron Step. |
-| Ituq | Crimson Herons | 9 | d12 | 5 | 2 | 7 | 8 (1) | Hurl | 75% | 37% | 27% | 40% | Set up where Rin can cross in front of you. |
-| Kai-An Zhen | Crimson Herons | 9 | d12 | 4 | 2 | 8 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Hold the far lane open for Rin. |
-| Goro Zheng | Iron Terrapins | 9 | d12 | 8 | 3 WC | 9 | 9 (2) | Assault | 58% | 30% | 19% | 34% | Put Shield on the teammate crossing open ground. |
-| Kiraza Naho | Iron Terrapins | 9 | d12 | 5 | 2 | 7 | 8 (1) | Hurl | 75% | 37% | 27% | 24% | Stay a step forward of Sialiq. |
-| Sialiq | Iron Terrapins | 9 | d12 | 0 | 2 | 7 | 8 (1) | Hurl | 70% | 23% | 13% | 40% | Stay a step behind Kiraza. |
-| Zairen Inoue | Lantern Wolves | 9 | d12 | 10 | 3 WC | 7 | 8 (1) | Hurl | 88% | 44% | 31% | 24% | Open in Balanced Stance with Lantern Volley. |
-| Han Ji-Won | Lantern Wolves | 9 | d12 | 4 | 2 | 8 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Stay behind both teammates. |
-| Ikana | Lantern Wolves | 9 | d12 | 0 | 2 | 7 | 8 (1) | Hurl | 70% | 23% | 13% | 40% | Stay a step behind Zairen. |
-| Arnaq | Pearl Breakers | 9 | d12 | 5 | 3 WC | 7 | 9 (2) | Hurl | 85% | 29% | 17% | 34% | Give ground and let someone follow. |
-| Meiko | Pearl Breakers | 9 | d12 | 4 | 2 | 8 | 8 (1) | Hurl | 75% | 37% | 27% | 40% | Wait for Arnaq to draw someone in. |
-| Shu Lian | Pearl Breakers | 9 | d12 | 4 | 2 | 8 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Close the gap Arnaq leaves. |
+| Rin Arai | Crimson Herons | 9 | d12 | 9 | 3 WC | 7 | 9 (2) | Hurl | 85% | 40% | 24% | 34% | Use Heron Step to open a second angle, then Hurl from Offensive Stance. |
+| Ituq | Crimson Herons | 9 | d12 | 7 | 2 | 7 | 8 (1) | Hurl | 75% | 37% | 27% | 24% | Hurl at the rival Rin pushes back. Stay still for Marksman if the shot is clear. |
+| Kai-An Zhen | Crimson Herons | 9 | d12 | 3 | 2 | 9 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Make the rival closing on Rin Vulnerable for Ituq. |
+| Goro Zheng | Iron Terrapins | 9 | d12 | 8 | 3 WC | 9 | 9 (2) | Assault | 58% | 30% | 19% | 34% | Start Defensive and go to the threatened lane. Use Terrapin Brace only if you can stay put. |
+| Kiraza Naho | Iron Terrapins | 9 | d12 | 7 | 2 | 7 | 8 (1) | Hurl | 75% | 37% | 27% | 24% | Use Analyse Foe on the rival pressing Goro. Hurl as soon as Sialiq makes them Vulnerable. |
+| Sialiq | Iron Terrapins | 9 | d12 | 1 | 2 | 7 | 8 (1) | Hurl | 70% | 23% | 13% | 40% | Expose the rival pressing Goro with Maneuver. |
+| Zairen Inoue | Lantern Wolves | 9 | d12 | 10 | 3 WC | 7 | 8 (1) | Hurl | 88% | 44% | 31% | 40% | Use Lantern Volley from Balanced Stance if Ikana exposes their lead. |
+| Han Ji-Won | Lantern Wolves | 9 | d12 | 3 | 2 | 9 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Start Defensive. Redirect a melee attacker where Zairen can shoot them. |
+| Ikana | Lantern Wolves | 9 | d12 | 1 | 2 | 7 | 8 (1) | Hurl | 70% | 23% | 13% | 24% | Open with Maneuver to expose the best target for Zairen’s volley. |
+| Arnaq | Pearl Breakers | 9 | d12 | 9 | 3 WC | 7 | 9 (2) | Hurl | 85% | 40% | 24% | 34% | Use Maneuver to make the lead Distracted if Shu hasn’t done it. |
+| Meiko | Pearl Breakers | 9 | d12 | 4 | 2 | 7 | 8 (1) | Hurl | 70% | 32% | 19% | 24% | Hurl at the rival Arnaq makes Vulnerable. Use Forceful Elements to finish the push near an edge. |
+| Shu Lian | Pearl Breakers | 9 | d12 | 3 | 2 | 9 | 8 (1) | Assault | 50% | 25% | 16% | 40% | Make Arnaq’s target Distracted so she can use Breakwater Turn. |
 
 ### Super Pro
 
 | NPC | Team | Advances | Bending | CR | Wounds | Parry | Toughness | Attack | Hit | Wound | Wound at −2 | Incoming | Opening tactic |
 |---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|
-| Ming Lan | Celadon Dragons | 10 | d12 | 5 | 3 WC | 7 | 9 (2) | Hurl | 85% | 29% | 17% | 34% | Rotate who leads at the start of each round. |
-| Luak | Celadon Dragons | 10 | d12 | 10 | 3 WC | 7 | 9 (2) | Hurl | 85% | 40% | 24% | 20% | Throw from the lane the lead leaves open. |
-| Rei Kazan | Celadon Dragons | 10 | d12 | 6 | 3 WC | 8 | 8 (1) | Hurl | 85% | 29% | 17% | 40% | Move up when it's your turn to lead. |
-| Jian Zhen ★ | Obsidian Cranes | 11 | d12 | 11 | 3 WC | 8 | 9 (2) | Assault | 58% | 30% | 19% | 34% | Hold the center until the team is set. |
-| Tazuko | Obsidian Cranes | 10 | d12 | 9 | 3 WC | 7 | 8 (1) | Hurl | 88% | 44% | 31% | 40% | Watch the lane beside Jian. |
-| Vakka of the South | Obsidian Cranes | 10 | d12 | 5 | 3 WC | 7 | 8 (1) | Hurl | 85% | 29% | 17% | 40% | Cover Jian while he holds the center. |
-| Raezan Kaji | Solar Komodos | 10 | d12 | 8 | 3 WC | 8 | 9 (2) | Hurl | 88% | 32% | 23% | 34% | Press the outside lane first. |
-| Deng Hao | Solar Komodos | 10 | d12 | 9 | 3 WC | 8 | 8 (1) | Assault | 58% | 30% | 19% | 40% | Hold the space Raezan leaves. |
-| Ukuq | Solar Komodos | 10 | d12 | 8 | 3 WC | 7 | 8 (1) | Hurl | 85% | 29% | 17% | 40% | Watch for an opponent trying to stop Raezan. |
-| Issaluk | Whitecap Leviathans | 10 | d12 | 8 | 3 WC | 7 | 9 (2) | Hurl | 85% | 29% | 17% | 34% | Give ground until the other team commits. |
-| Venzu Ishida | Whitecap Leviathans | 10 | d12 | 9 | 3 WC | 7 | 8 (1) | Hurl | 88% | 44% | 31% | 40% | Set up beside the rail on your blind side. |
-| Yoona Park | Whitecap Leviathans | 10 | d12 | 6 | 3 WC | 8 | 8 (1) | Hurl | 85% | 29% | 17% | 40% | Back up in your assigned lane. |
+| Ming Lan | Celadon Dragons | 10 | d12 | 6 | 3 WC | 7 | 9 (2) | Hurl | 85% | 29% | 17% | 34% | Use Maneuver to expose the rival Rei can push toward an edge. |
+| Luak | Celadon Dragons | 10 | d12 | 10 | 3 WC | 7 | 8 (1) | Hurl | 88% | 44% | 31% | 40% | Use a stationary Hurl on Rei’s displaced target or switch when Ming calls it. |
+| Rei Kazan | Celadon Dragons | 10 | d12 | 8 | 3 WC | 7 | 8 (1) | Hurl | 85% | 40% | 24% | 40% | Hurl from Offensive Stance at the rival Ming exposes. Use Forceful Elements to push them back. |
+| Jian Zhen ★ | Obsidian Cranes | 11 | d12 | 11 | 3 WC | 9 | 10 (3) | Assault | 58% | 30% | 19% | 29% | Start Balanced. When Vakka exposes their lead, use Crane’s Landing and Hurl at that rival. |
+| Tazuko | Obsidian Cranes | 10 | d12 | 10 | 3 WC | 7 | 8 (1) | Hurl | 88% | 44% | 31% | 40% | Hurl from Offensive Stance at Jian’s target. Use Forceful Elements when it can push them off the last safe line. |
+| Vakka of the South | Obsidian Cranes | 10 | d12 | 5 | 3 WC | 7 | 8 (1) | Hurl | 85% | 29% | 17% | 40% | Use Maneuver to expose the best joint target for Jian and Tazuko. |
+| Raezan Kaji | Solar Komodos | 10 | d12 | 10 | 3 WC | 7 | 10 (2) | Hurl | 85% | 40% | 24% | 29% | Open Offensive and push Ukuq’s Vulnerable target with Hurl and Forceful Elements. |
+| Deng Hao | Solar Komodos | 10 | d12 | 9 | 3 WC | 9 | 9 (2) | Assault | 58% | 30% | 19% | 34% | Hold the other lane and redirect a melee attacker into Ukuq’s range. |
+| Ukuq | Solar Komodos | 10 | d12 | 6 | 3 WC | 7 | 8 (1) | Hurl | 85% | 29% | 17% | 24% | Expose the rival Raezan can push nearest the edge. |
+| Issaluk | Whitecap Leviathans | 10 | d12 | 6 | 3 WC | 7 | 9 (2) | Hurl | 85% | 29% | 17% | 20% | Draw the first volley. If Shaken or Stunned, use Whitecap Recovery before rolling to recover. |
+| Venzu Ishida | Whitecap Leviathans | 10 | d12 | 10 | 3 WC | 7 | 8 (1) | Hurl | 88% | 44% | 31% | 40% | Analyse their best thrower and stay within Short Range of Yoona’s target. |
+| Yoona Park | Whitecap Leviathans | 10 | d12 | 8 | 3 WC | 9 | 8 (1) | Assault | 58% | 30% | 19% | 40% | Use Maneuver to expose the rival following Issaluk. Venzu shoots while they’re Vulnerable. |
 
 ### Solo
 

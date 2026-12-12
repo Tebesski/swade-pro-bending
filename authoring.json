@@ -13,7 +13,8 @@
       "title": "NPC benchmark and league matchups",
       "path": "content/npc-balance.md",
       "sections": [
-        "League teams"
+        "League teams",
+        "Arena playbook"
       ]
     }
   ],
@@ -220,8 +221,8 @@
       "rule": "Pro-Bending roster · Combat rating and league matchups",
       "status": "assisted",
       "source": "Better Setting, SWADE-NPC-Balance-Guide.md (10 December 2026)",
-      "implementation": "The roster uses native prepared NPC profiles, readied attacks, defenses, rank-appropriate Bending and signature actions. Better Setting provides the per-NPC CR and benchmark.",
-      "reason": "Published forecasts assume fresh combatants and incapacitation. Ring-outs, templates, terrain, support and audience effects depend on the bout setup."
+      "implementation": "Better Setting reads the prepared roster's native attacks, traits, defenses and initiative. The five league divisions use handpicked arena kits and same-tier forecasts with no CR overrides.",
+      "reason": "The forecast uses fresh combatants, one attack action per turn and victory by incapacitation. Positioning, ring-outs, Support and coordinated plays can swing an actual bout."
     },
     {
       "id": "creation-rules",
@@ -241,6 +242,22 @@
       "documents": [
         "techniques.Item.5f8d3ae23db34467"
       ]
+    },
+    {
+      "id": "league-team-arena-plays",
+      "rule": "Pro-Bending teams · Arena setup, follow-up and counters",
+      "status": "assisted",
+      "source": "Avatar.md, Elemental Maneuver, Boost/Lower Trait, Bending Stances and Stance Edges",
+      "implementation": "Each team has three complementary loadouts with current embedded Techniques, league pads and readied elemental weapons. Better Powers handles No Power Points casts. Maneuver and Boost apply timed Better Effects. Each captain has a reusable Action with a scoped once-per-bout bonus.",
+      "reason": "Choose targets and turn order, use Intrusive Boost at Touch Range, and choose End effect after the listed signature roll. Use SWADE's Support and reaction workflows. Resolve Forceful Elements movement and ring-outs on the map because the bout rules determine legal paths and scoring."
+    },
+    {
+      "id": "league-native-initiative",
+      "rule": "Pro-Bending teams · Native initiative controls",
+      "status": "automated",
+      "source": "SWADE, Quick, Level Headed and Hesitant",
+      "implementation": "The matching options are stored directly in SWADE actor Initiative for league actors. The printed Edge or Hindrance remains on the sheet. The Tweaks checkbox controls initiative without a duplicate Active Effect.",
+      "reason": "SWADE reads its native Initiative fields when it deals Action Cards. The GM can change the checkbox in Tweaks."
     }
   ]
 }
